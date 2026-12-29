@@ -1,0 +1,67 @@
+flowchart TB
+    subgraph CLIENTS["Canales de Acceso y Clientes"]
+        PUB["Browser Web - Observatorio Público (Pre-Login)"]
+        ST_UI["Browser Web - Suite Autenticada Streamlit"]
+        MOB["Agente Móvil Android (AnzenCore_Agent.apk)"]
+        MCP_C["Clientes MCP Externos (Claude, Cursor, VS Code, Antigravity)"]
+    end
+
+    subgraph FRONT["Capa de Presentación - Streamlit MVC (dashboard_view.py + styles.py)"]
+        UX["Tema Dark/Light + Rutas ?section= + Caché TTL 30s + Alerta SBS"]
+        BI4["4 Dashboards BI: Gerencia, Negocio/CMI, Técnico, Decisiones"]
+        R7["7 Reportes Temporales (Año/Mes/Día) + Historial + Comparador APK"]
+        CHAT_UI["Asistente RAG Híbrido + Panel Qdrant + Exportador PDF"]
+        FINOPS_UI["Módulo Costos IaC (FinOps Terraform/Infracost)"]
+        UX --> BI4
+        UX --> R7
+        UX --> CHAT_UI
+        UX --> FINOPS_UI
+    end
+
+    subgraph API["Capa de Integración - Backend API REST (app/api/main.py FastAPI)"]
+        GW["FastAPI + SlowAPI Rate Limiter + CORS + Bearer JWT"]
+        EP_CORE["GET /api/v1/health | POST /api/v1/reports | POST /api/analizar"]
+        EP_CHAT["POST /api/v1/chat | POST /api/v1/chat/pdf | GET /api/v1/chat/stats"]
+        EP_QD["GET /api/v1/chat/qdrant/status | POST /api/v1/chat/qdrant/sync"]
+        GW --> EP_CORE
+        GW --> EP_CHAT
+        GW --> EP_QD
+    end
+
+    subgraph SERVICES["Capa de Servicios Analíticos, SAST, BI e IA"]
+        SAST["apk_analyzer.py + apk_version_comparator.py\nclasificador_owasp_cvss.py + reglas_fintech.py"]
+        FIN["modelo_financiero_fair.py + simulacion_escenarios.py\ncalculadora_rosi.py + analitica_avanzada.py"]
+        BI_SVC["reportes_tiempo_service.py + security_metrics_service.py\nmapeador_ods.py + iac_cost_service.py"]
+        RAG["rag_assistant_service.py + report_export_service.py\n(BM25 + RRF k=60 + MMR + ReportLab PDF)"]
+        MCP_S["app/mcp/server.py (JSON-RPC 2.0 stdio)\n7 Herramientas + 4 Recursos"]
+    end
+
+    subgraph DATA["Capa de Datos, Vector Store y Lakehouse"]
+        QD["QdrantVectorStore 384D\n(data/qdrant_local / HTTP :6333 / SQLite Cosine)"]
+        SUPA["Supabase PostgreSQL\nOLTP (8 tablas) + Star Schema DWH + Vistas Gold"]
+        ADLS["Azure ADLS Gen2 (adlsanzencoreprod2ote8u)\nContenedores: bronze / silver / gold"]
+    end
+
+    PUB --> UX
+    ST_UI --> UX
+    MOB --> GW
+    MCP_C -->|"stdio JSON-RPC 2.0"| MCP_S
+
+    BI4 --> FIN
+    BI4 --> BI_SVC
+    R7 --> SAST
+    R7 --> BI_SVC
+    CHAT_UI --> RAG
+    FINOPS_UI --> BI_SVC
+
+    EP_CORE --> SAST
+    EP_CHAT --> RAG
+    EP_QD --> QD
+    MCP_S --> RAG
+    MCP_S --> BI_SVC
+
+    SAST --> SUPA
+    FIN --> SUPA
+    RAG --> QD
+    RAG --> SUPA
+    SUPA <--> ADLS

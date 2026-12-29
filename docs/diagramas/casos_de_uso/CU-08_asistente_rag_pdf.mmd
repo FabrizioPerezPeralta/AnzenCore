@@ -1,0 +1,12 @@
+flowchart LR
+    GER["Gerente / CISO"]
+    DEV["Analista DevSecOps"]
+
+    subgraph SYS["AnzenCore - CU-08"]
+        CU08(["CU-08: Consultar Asistente RAG Híbrido (BM25 + Qdrant)"])
+        PDF(["Exportar Reporte Ejecutivo PDF (ReportLab)"])
+    end
+
+    GER --> CU08
+    DEV --> CU08
+    PDF -.->|"extend"| CU08

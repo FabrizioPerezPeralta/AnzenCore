@@ -1,0 +1,50 @@
+flowchart LR
+    subgraph SOURCES["Fuentes de Datos"]
+        S1["Binarios .APK Android"]
+        S2["Scans SAST y Comparador APK"]
+        S3["Reportes Agente Móvil e IaC FinOps"]
+    end
+
+    subgraph BRONZE["Capa Bronze - ADLS Gen2 (Raw)"]
+        B1["Contenedor bronze: APKs y JSON crudos"]
+        B2["Manifiestos XML y registros sin alterar"]
+    end
+
+    subgraph ORCH["Orquestación Event-Driven y Batch"]
+        EG["Azure Event Grid (evgt-anzencore-storage-prod)"]
+        ADF["Azure Data Factory (adf-anzencore-prod)"]
+        CRON["GitHub Actions ETL Cron (02:00 UTC)"]
+    end
+
+    subgraph SILVER["Capa Silver - Curada y Enriquecida"]
+        SV1["Contenedor silver: Parquet Snappy deduplicado"]
+        SV2["CWE + OWASP Mobile 2024 + MASVS v2 + CVSS v3.1 + SBS 504-2021"]
+    end
+
+    subgraph GOLD["Capa Gold - DWH, Lakehouse y Vector Index"]
+        G1["Contenedor gold + data/etl_snapshots/ultimo_lote_etl_dwh.json"]
+        G2["Esquema Estrella PostgreSQL + Vistas vw_gold_* + FAIR/ROSI/ODS"]
+        G3["Sincronización Semántica QdrantVectorStore 384D"]
+    end
+
+    subgraph BI["Consumo Analítico, IA y MCP"]
+        D1["Streamlit: 4 Dashboards BI + 7 Reportes Tiempo"]
+        D2["Asistente RAG Híbrido + Exportador PDF ReportLab"]
+        D3["API FastAPI /api/v1/chat* + Servidor MCP stdio"]
+    end
+
+    S1 --> B1
+    S2 --> B2
+    S3 --> B2
+    B1 -.->|"BlobCreated"| EG
+    EG -.->|"Trigger"| ADF
+    CRON -->|"etl_automatizado.py"| ADF
+    ADF -->|"etl_pipeline.py"| SV1
+    SV1 --> SV2
+    SV2 --> G1
+    SV2 --> G2
+    G2 --> G3
+    G2 --> D1
+    G3 --> D2
+    G2 --> D2
+    G3 --> D3

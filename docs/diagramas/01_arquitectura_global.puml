@@ -1,0 +1,55 @@
+@startuml
+!theme plain
+title Arquitectura Global del Sistema AnzenCore (BI + SAST + RAG + MCP)
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+
+actor "Analista DevSecOps" as DevSecOps
+actor "Gerente / CISO" as Gerente
+actor "Agente Móvil Android" as Agente
+actor "Cliente MCP\n(Claude/Cursor/Antigravity)" as MCPClient
+
+package "Capa de Presentación (Streamlit MVC)" {
+  [Observatorio Público\n(Pre-Login)] as Obs
+  [Suite BI & Dashboards\n(Gerencia, Negocio, Técnico, Decisiones)] as Dash
+  [Escáner & Comparador APK\n+ 7 Reportes Temporales] as ScanUI
+  [Asistente RAG & Exportador PDF] as ChatUI
+}
+
+package "Capa API Gateway (FastAPI)" {
+  [FastAPI + SlowAPI + JWT\n/api/v1/* & /api/analizar] as FastAPI
+}
+
+package "Capa de Servicios Analíticos" {
+  [Motor SAST & Comparador\n(apk_analyzer, clasificador_owasp_cvss,\nreglas_fintech SBS 504-2021)] as SAST
+  [Motor Cuantitativo BI\n(FAIR, Monte Carlo 10k, ROSI,\nAnalítica Avanzada 4 Pilares)] as BI
+  [Motor RAG Híbrido & MCP\n(BM25 + RRF + MMR + ReportLab\n+ app/mcp/server.py)] as RAG
+  [Motor FinOps & ODS\n(iac_cost_service, mapeador_ods)] as FinOps
+}
+
+database "Supabase PostgreSQL\n(OLTP + Star Schema DWH + Vistas Gold)" as Supa
+database "QdrantVectorStore 384D\n(Local Disk / HTTP / SQLite)" as Qdrant
+cloud "Azure ADLS Gen2\n(Medallón: Bronze / Silver / Gold)" as ADLS
+
+DevSecOps --> ScanUI
+Gerente --> Dash
+Gerente --> Obs
+Gerente --> ChatUI
+Agente --> FastAPI : HTTPS / JSON
+MCPClient --> RAG : JSON-RPC 2.0 (stdio)
+
+ScanUI --> SAST
+Dash --> BI
+Dash --> FinOps
+ChatUI --> RAG
+FastAPI --> SAST
+FastAPI --> RAG
+
+SAST --> Supa
+BI --> Supa
+FinOps --> Supa
+RAG --> Qdrant
+RAG --> Supa
+Supa <--> ADLS : ETL Medallón
+@enduml

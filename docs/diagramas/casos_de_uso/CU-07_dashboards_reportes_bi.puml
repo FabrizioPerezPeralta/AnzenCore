@@ -1,0 +1,17 @@
+@startuml
+!theme plain
+left to right direction
+title Caso de Uso CU-07: Visualizar 4 Dashboards BI y 7 Reportes Temporales
+
+actor "Gerente / CISO" as GER
+actor "Auditor SBS" as AUD
+
+rectangle "AnzenCore" {
+  usecase "CU-07: Visualizar 4 Dashboards BI\ny 7 Reportes Temporales" as UC7
+  usecase "Filtrar Cubo OLAP\n(Año / Mes / Día - dim_tiempo)" as FIL
+}
+
+GER --> UC7
+AUD --> UC7
+UC7 ..> FIL : <<include>>
+@enduml

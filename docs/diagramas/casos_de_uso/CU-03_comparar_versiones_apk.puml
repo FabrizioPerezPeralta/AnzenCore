@@ -1,0 +1,15 @@
+@startuml
+!theme plain
+left to right direction
+title Caso de Uso CU-03: Comparar Versiones de APK
+
+actor "Analista DevSecOps" as DEV
+
+rectangle "AnzenCore" {
+  usecase "CU-03: Comparar Versiones de APK\n(Resueltos / Nuevos / Persistentes)" as UC3
+  usecase "Descargar Informe Comparativo\n(Markdown)" as EXP
+}
+
+DEV --> UC3
+EXP ..> UC3 : <<extend>>
+@enduml

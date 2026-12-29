@@ -1,0 +1,17 @@
+@startuml
+!theme plain
+left to right direction
+title Caso de Uso CU-08: Consultar Asistente RAG Híbrido y Exportar PDF
+
+actor "Gerente / CISO" as GER
+actor "Analista DevSecOps" as DEV
+
+rectangle "AnzenCore" {
+  usecase "CU-08: Consultar Asistente RAG Híbrido\n(BM25 + Qdrant 384D + RRF + MMR)" as UC8
+  usecase "Exportar Reporte Ejecutivo PDF\n(ReportLab)" as PDF
+}
+
+GER --> UC8
+DEV --> UC8
+PDF ..> UC8 : <<extend>>
+@enduml

@@ -1,0 +1,10 @@
+flowchart LR
+    GER["Gerente / CISO"]
+
+    subgraph SYS["AnzenCore - CU-09"]
+        CU09(["CU-09: Consultar Costos Cloud FinOps (Terraform / Infracost)"])
+        CMP(["Comparar Ambientes dev / staging / prod vs AKS/IaaS"])
+    end
+
+    GER --> CU09
+    CU09 -.->|"include"| CMP

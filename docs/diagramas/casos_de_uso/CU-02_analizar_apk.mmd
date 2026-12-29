@@ -1,0 +1,12 @@
+flowchart LR
+    DEV["Analista DevSecOps"]
+
+    subgraph SYS["AnzenCore - CU-02"]
+        CU02(["CU-02: Subir y Analizar APK (SAST + OWASP MASVS v2)"])
+        CU04(["CU-04: Evaluar Reglas SBS N° 504-2021"])
+        CU05(["CU-05: Simular Riesgo FAIR + Monte Carlo"])
+    end
+
+    DEV --> CU02
+    CU02 -.->|"include"| CU04
+    CU05 -.->|"extend"| CU02

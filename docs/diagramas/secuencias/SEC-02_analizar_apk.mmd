@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    actor D as Analista DevSecOps
+    participant UI as DashboardView
+    participant CTL as DashboardController
+    participant APK as ApkAnalyzer (SAST)
+    participant CLS as ClasificadorOwaspCvss
+    participant MET as SecurityMetricsService
+    participant DB as Supabase PostgreSQL
+
+    D->>UI: Sube archivo binario .APK
+    UI->>CTL: analizar_y_registrar_apk(file_bytes, filename)
+    CTL->>APK: analizar_apk(file_bytes)
+    APK->>APK: Descomprime ZIP, parsea AndroidManifest.xml y META-INF/
+    APK->>APK: Escanea classes.dex (secretos, SQLite, WebView, TLS, Pinning, Root)
+    APK-->>CTL: Metadatos + hallazgos crudos + permisos + componentes
+    CTL->>CLS: clasificar_hallazgos(hallazgos)
+    CLS-->>CTL: CWE + OWASP Mobile 2024 + MASVS v2.0 + CVSS v3.1
+    CTL->>MET: calcular_metricas(hallazgos)
+    MET-->>CTL: Security Score (0-100), Nota (A+-F), WRI, SLA
+    CTL->>DB: Guarda en apk_scans, apk_findings, apk_permissions, apk_components
+    DB-->>CTL: Confirmación scan_id
+    CTL-->>UI: Renderiza reporte SAST y Security Score
+    UI-->>D: Muestra resultados detallados

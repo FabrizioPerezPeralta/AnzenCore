@@ -1,0 +1,62 @@
+@startuml
+!theme plain
+title Diagrama de Clases Principales - AnzenCore
+
+class DashboardController {
+  +procesar_escaneo_apk(file_bytes, filename)
+  +obtener_resumen_ejecutivo(filtros)
+  +comparar_versiones(apk_a, apk_b)
+}
+
+class ApkAnalyzer {
+  +analizar_apk(file_bytes) : dict
+  +extraer_manifest(zip_ref) : dict
+  +detectar_secretos(texto) : list
+  +evaluar_permisos(permisos) : list
+}
+
+class ClasificadorOwaspCvss {
+  +clasificar_hallazgo(finding_type) : dict
+  +calcular_cvss_v31(vector) : float
+}
+
+class EvaluadorReglasFintech {
+  +evaluar(hallazgos) : dict
+  +emitir_dictamen_sbs() : str
+}
+
+class ModeloFinancieroFAIR {
+  +calcular_sle(componentes) : float
+  +calcular_ale(sle, aro) : float
+}
+
+class SimuladorMonteCarlo {
+  +simular_escenarios_apk(hallazgos, n=10000) : dict
+  +beta_pert(min, mode, max) : float
+}
+
+class CalculadoraROSI {
+  +calcular_rosi(ale_inicial, efectividad, costo) : float
+  +priorizar_backlog(hallazgos) : list
+}
+
+class RagAssistantService {
+  +consultar(pregunta, top_k, historial) : dict
+  +indexar_corpus() : int
+  +evaluar_benchmark() : dict
+}
+
+class IaCCostService {
+  +analizar_ambientes() : dict
+  +generar_reporte_finops() : dict
+}
+
+DashboardController --> ApkAnalyzer
+DashboardController --> ClasificadorOwaspCvss
+DashboardController --> EvaluadorReglasFintech
+DashboardController --> ModeloFinancieroFAIR
+DashboardController --> SimuladorMonteCarlo
+DashboardController --> CalculadoraROSI
+DashboardController --> RagAssistantService
+DashboardController --> IaCCostService
+@enduml

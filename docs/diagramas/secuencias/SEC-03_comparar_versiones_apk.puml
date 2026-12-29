@@ -1,0 +1,28 @@
+@startuml
+!theme plain
+autonumber
+title Secuencia CU-03: Comparar Versiones de APK
+
+actor "Analista DevSecOps" as D
+participant "DashboardView" as UI
+participant "ApkVersionComparator" as CMP
+participant "ApkAnalyzer" as APK
+participant "SecurityMetricsService" as MET
+database "Supabase PostgreSQL" as DB
+
+D -> UI : Elige versión A y versión B
+UI -> CMP : comparar_versiones(A, B)
+opt Lectura de historial
+  CMP -> DB : SELECT apk_scans, apk_findings
+  DB --> CMP : Datos históricos
+end
+opt Nuevo APK al vuelo
+  CMP -> APK : analizar_apk(bytes)
+  APK --> CMP : Hallazgos al vuelo
+end
+CMP -> MET : Calcular Δ Score, Δ CVSS, Δ WRI, Δ SLA
+MET --> CMP : Deltas calculados
+CMP -> CMP : Clasifica Resueltos / Nuevos / Persistentes
+CMP --> UI : Resultado comparativo + Markdown
+UI --> D : Muestra diff y descarga informe
+@enduml

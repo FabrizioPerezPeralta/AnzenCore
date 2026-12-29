@@ -1,0 +1,29 @@
+version: 0.1
+
+projects:
+  - path: infra/terraform/environments/prod
+    name: anzencore-azure-prod
+    usage_file: ../../infracost-usage.yml
+    terraform_vars:
+      project_name: anzencore
+      environment: prod
+      location: eastus
+      supabase_url: https://example.supabase.co
+      supabase_key: dummy-anon-key
+      supabase_service_role_key: dummy-service-role-key
+
+  - path: infra/terraform/environments/staging
+    name: anzencore-azure-staging
+    usage_file: ../../infracost-usage.yml
+    terraform_vars:
+      project_name: anzencore
+      environment: staging
+      location: eastus
+
+  - path: infra/terraform/environments/dev
+    name: anzencore-azure-dev
+    usage_file: ../../infracost-usage.yml
+    terraform_vars:
+      project_name: anzencore
+      environment: dev
+      location: eastus

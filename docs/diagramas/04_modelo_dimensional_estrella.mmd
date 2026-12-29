@@ -1,0 +1,76 @@
+erDiagram
+    FACT_HALLAZGOS_FINANCIEROS ||--o{ DIM_TIEMPO : "id_tiempo"
+    FACT_HALLAZGOS_FINANCIEROS ||--o{ DIM_APLICACION_APK : "scan_id"
+    FACT_HALLAZGOS_FINANCIEROS ||--o{ DIM_TAXONOMIA_SEGURIDAD : "id_taxonomia"
+    FACT_HALLAZGOS_FINANCIEROS ||--o{ DIM_REGLA_FINTECH : "id_regla_fintech"
+    FACT_HALLAZGOS_FINANCIEROS ||--o{ MAP_CATEGORIA_ODS : "id_mapeo_ods"
+
+    FACT_HALLAZGOS_FINANCIEROS {
+        varchar id_hecho PK
+        int id_tiempo FK
+        uuid scan_id FK
+        varchar id_taxonomia FK
+        varchar id_regla_fintech FK
+        varchar id_mapeo_ods FK
+        numeric cvss_base_score
+        numeric sle_esperado_pen
+        numeric ale_p10_pen
+        numeric ale_p50_pen
+        numeric ale_p90_pen
+        numeric costo_remediacion_pen
+        numeric perdida_evitada_pen
+        numeric rosi_porcentaje
+        numeric soles_salvados_ratio
+    }
+
+    DIM_TIEMPO {
+        int id_tiempo PK
+        date fecha
+        int anio
+        int trimestre
+        int mes
+        varchar mes_nombre
+        int dia
+    }
+
+    DIM_APLICACION_APK {
+        uuid scan_id PK
+        varchar file_name
+        varchar package_name
+        varchar version_name
+        varchar file_hash_sha256
+        varchar dictamen_sbs
+        varchar severity_max
+        int findings_count
+    }
+
+    DIM_TAXONOMIA_SEGURIDAD {
+        varchar id_taxonomia PK
+        varchar finding_type
+        varchar cwe_id
+        varchar owasp_mobile_2024
+        varchar masvs_v2_category
+        varchar masvs_v2_control
+        varchar masvs_level
+        varchar cvss_vector
+    }
+
+    DIM_REGLA_FINTECH {
+        varchar codigo_regla PK
+        varchar nombre_regla
+        varchar prioridad
+        boolean es_bloqueante
+        varchar articulo_sbs
+    }
+
+    MAP_CATEGORIA_ODS {
+        varchar id_mapeo PK
+        varchar categoria_masvs
+        varchar control_masvs
+        varchar nivel_masvs
+        varchar sector
+        varchar ods_primario
+        varchar ods_secundario
+        varchar ods_sectorial
+        numeric peso_sostenibilidad
+    }

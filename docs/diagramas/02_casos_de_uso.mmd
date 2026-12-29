@@ -1,0 +1,31 @@
+flowchart LR
+    subgraph ACTORES["Actores del Sistema"]
+        DEV["Analista DevSecOps"]
+        GER["Gerente / CISO"]
+        AUD["Auditor SBS"]
+        MOB["Agente Móvil Android"]
+        MCP["Cliente IA / MCP"]
+    end
+
+    subgraph CU["Casos de Uso Principales - AnzenCore"]
+        CU1(["CU-01: Autenticación PBKDF2"])
+        CU2(["CU-02: Análisis SAST de APK"])
+        CU3(["CU-03: Comparador de Versiones APK"])
+        CU4(["CU-04: Dictamen SBS N° 504-2021"])
+        CU5(["CU-05: Simulación FAIR & Monte Carlo"])
+        CU6(["CU-06: Priorización ROSI"])
+        CU7(["CU-07: 4 Dashboards BI & 7 Reportes"])
+        CU8(["CU-08: Asistente RAG & PDF Ejecutivo"])
+        CU9(["CU-09: Reporte Costos IaC FinOps"])
+        CU10(["CU-10: Matriz ODS Agenda 2030"])
+        CU11(["CU-11: Ingesta API REST /api/v1/reports"])
+        CU12(["CU-12: Herramientas MCP stdio"])
+    end
+
+    DEV --> CU1 & CU2 & CU3 & CU6 & CU8
+    GER --> CU1 & CU5 & CU6 & CU7 & CU8 & CU9 & CU10
+    AUD --> CU4 & CU7 & CU10
+    MOB --> CU11
+    MCP --> CU12
+    CU2 -.->|include| CU4
+    CU12 -.->|include| CU8

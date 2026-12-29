@@ -1,0 +1,14 @@
+sequenceDiagram
+    autonumber
+    actor G as Gerente / CISO
+    participant UI as Módulo FinOps (Streamlit)
+    participant IAC as IaCCostService
+    participant FS as infra/terraform/cost-report.json
+
+    G->>UI: Abre pestaña Costos IaC (FinOps)
+    UI->>IAC: obtener_reporte_costos(ambiente="todos")
+    IAC->>FS: Lee infracost.yml, infracost-usage.yml y cost-report.json
+    FS-->>IAC: Desglose de recursos Azure + Supabase Pro
+    IAC->>IAC: Calcula totales USD y PEN (TC = 3.75) y ahorro vs AKS/IaaS
+    IAC-->>UI: Tabla por ambiente (dev $5.25, staging $14.63, prod $59.85)
+    UI-->>G: Renderiza comparativa FinOps y gráficos de distribución

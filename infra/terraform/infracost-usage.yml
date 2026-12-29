@@ -1,0 +1,23 @@
+version: 0.1
+resource_usage:
+  module.anzencore.azurerm_log_analytics_workspace.main:
+    monthly_log_data_ingestion_gb: 2.0
+    monthly_additional_log_data_retention_gb: 0.0
+
+  module.anzencore.azurerm_container_registry.main:
+    storage_gb: 5.0
+
+  module.anzencore.azurerm_storage_account.docs:
+    storage_gb: 10.0
+    monthly_tier_1_read_operations: 50000
+    monthly_tier_2_write_operations: 5000
+
+  module.anzencore.azurerm_container_app.dashboard:
+    monthly_vcpu_seconds: 518400
+    monthly_memory_gib_seconds: 1036800
+    monthly_http_requests: 250000
+
+  module.anzencore.azurerm_container_app.api:
+    monthly_vcpu_seconds: 432000
+    monthly_memory_gib_seconds: 864000
+    monthly_http_requests: 500000

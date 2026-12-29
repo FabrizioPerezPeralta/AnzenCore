@@ -1,0 +1,15 @@
+@startuml
+!theme plain
+left to right direction
+title Caso de Uso CU-11: Enviar Telemetría y Hallazgos vía API REST
+
+actor "Agente Móvil Android" as MOB
+
+rectangle "AnzenCore" {
+  usecase "CU-11: Enviar Telemetría / APK\nvía API REST (/api/v1/reports, /api/analizar)" as UC11
+  usecase "Validar Bearer JWT y Rate Limit" as JWT
+}
+
+MOB --> UC11
+UC11 ..> JWT : <<include>>
+@enduml

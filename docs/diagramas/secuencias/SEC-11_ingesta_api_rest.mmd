@@ -1,0 +1,19 @@
+sequenceDiagram
+    autonumber
+    actor M as Agente Móvil Android / CI-CD
+    participant API as FastAPI Gateway (main.py)
+    participant LIM as SlowAPI Limiter
+    participant AUTH as Bearer JWT Auth
+    participant SVC as ReportService / AnalysisService
+    participant DB as Supabase PostgreSQL
+
+    M->>API: POST /api/v1/reports o POST /api/analizar (JSON / APK)
+    API->>LIM: Verifica rate limit (10/min o 5/min)
+    LIM-->>API: Permitido
+    API->>AUTH: Valida token Bearer JWT
+    AUTH-->>API: Token válido
+    API->>SVC: Valida payload Pydantic y procesa reporte/análisis
+    SVC->>DB: Registra hallazgos en Supabase
+    DB-->>SVC: ID de registro
+    SVC-->>API: Respuesta estructurada JSON (200/201)
+    API-->>M: Confirmación de ingesta

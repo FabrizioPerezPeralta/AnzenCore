@@ -1,0 +1,20 @@
+@startuml
+!theme plain
+autonumber
+title Secuencia CU-04: Evaluar Cumplimiento Normativo SBS N° 504-2021
+
+actor "Auditor SBS / Analista" as A
+participant "DashboardView" as UI
+participant "EvaluadorReglasFintech" as SBS
+participant "reglas_fintech.py" as CFG
+database "Supabase DWH" as DB
+
+A -> UI : Solicita evaluación normativa de APK
+UI -> SBS : evaluar_cumplimiento(hallazgos)
+SBS -> CFG : Carga FINTECH-01..05 (SBS 504-2021)
+CFG --> SBS : Reglas y umbrales
+SBS -> SBS : Evalúa bloqueantes y condicionantes
+SBS -> DB : Actualiza dictamen_sbs
+SBS --> UI : Dictamen (APROBADO / CONDICIONADO / RECHAZADO)
+UI --> A : Muestra reporte normativo
+@enduml

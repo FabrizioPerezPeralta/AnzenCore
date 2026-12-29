@@ -1,0 +1,23 @@
+@startuml
+!theme plain
+autonumber
+title Secuencia CU-11: Enviar Telemetría y Hallazgos vía API REST
+
+actor "Agente Móvil / CI-CD" as M
+participant "FastAPI Gateway" as API
+participant "SlowAPI Limiter" as LIM
+participant "Bearer JWT Auth" as AUTH
+participant "Report / Analysis Service" as SVC
+database "Supabase PostgreSQL" as DB
+
+M -> API : POST /api/v1/reports o /api/analizar
+API -> LIM : Verifica límite de tasa
+LIM --> API : OK
+API -> AUTH : Valida Bearer JWT
+AUTH --> API : Autorizado
+API -> SVC : Procesa payload / análisis
+SVC -> DB : INSERT registros
+DB --> SVC : Confirmación
+SVC --> API : JSON 200/201
+API --> M : Respuesta API
+@enduml

@@ -1,0 +1,23 @@
+sequenceDiagram
+    autonumber
+    actor D as Analista DevSecOps
+    participant UI as DashboardView (Comparador)
+    participant CMP as ApkVersionComparator
+    participant APK as ApkAnalyzer
+    participant MET as SecurityMetricsService
+    participant DB as Supabase PostgreSQL
+
+    D->>UI: Selecciona Modo (Historial vs Historial / Historial vs APK / 2 APKs)
+    UI->>CMP: comparar_versiones(origen_a, origen_b)
+    alt Origen en Historial
+        CMP->>DB: Consulta scan_a / scan_b en apk_scans y apk_findings
+        DB-->>CMP: Datos históricos de escaneo
+    else Origen Archivo Nuevo (.apk)
+        CMP->>APK: analizar_apk(bytes_nuevo)
+        APK-->>CMP: Hallazgos y metadatos al vuelo
+    end
+    CMP->>MET: Calcular deltas (Δ Security Score, Δ CVSS, Δ WRI, Δ SLA)
+    MET-->>CMP: Métricas comparativas
+    CMP->>CMP: Clasifica hallazgos en Resueltos, Nuevos y Persistentes + Diff permisos
+    CMP-->>UI: Resultado comparativo + Informe Markdown
+    UI-->>D: Muestra evolución de seguridad y botón de descarga .md

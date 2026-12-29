@@ -1,0 +1,17 @@
+@startuml
+!theme plain
+left to right direction
+title Caso de Uso CU-02: Subir y Analizar APK (SAST + OWASP MASVS v2)
+
+actor "Analista DevSecOps" as DEV
+
+rectangle "AnzenCore" {
+  usecase "CU-02: Subir y Analizar APK\n(SAST + OWASP MASVS v2 / CVSS v3.1)" as UC2
+  usecase "CU-04: Evaluar Cumplimiento\nSBS N° 504-2021" as UC4
+  usecase "CU-05: Simular Riesgo Financiero\n(FAIR + Monte Carlo)" as UC5
+}
+
+DEV --> UC2
+UC2 ..> UC4 : <<include>>
+UC5 ..> UC2 : <<extend>>
+@enduml

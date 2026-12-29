@@ -1,0 +1,23 @@
+sequenceDiagram
+    autonumber
+    actor C as Cliente IA / MCP (Claude, Cursor, Antigravity)
+    participant MCP as app.mcp.server (stdio JSON-RPC 2.0)
+    participant RAG as RagAssistantService
+    participant BI as Servicios BI / FinOps / ODS
+    participant PDF as ReportExportService
+
+    C->>MCP: JSON-RPC initialize / tools/list
+    MCP-->>C: Lista de 7 herramientas y 4 recursos anzencore://*
+    C->>MCP: tools/call (ej. consultar_rag, consultar_costos_iac, generar_reporte_pdf)
+    alt Herramienta RAG o PDF
+        MCP->>RAG: Ejecuta consulta híbrida
+        RAG-->>MCP: Respuesta con citas y métricas
+        opt generar_reporte_pdf
+            MCP->>PDF: Genera PDF ejecutivo en disco
+            PDF-->>MCP: Ruta y metadatos del PDF
+        end
+    else Herramienta BI / FinOps / ODS
+        MCP->>BI: Consulta métricas temporales, IaC o ODS
+        BI-->>MCP: JSON estructurado
+    end
+    MCP-->>C: Respuesta JSON-RPC 2.0 sobre stdout

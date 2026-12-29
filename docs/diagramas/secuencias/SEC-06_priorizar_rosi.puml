@@ -1,0 +1,21 @@
+@startuml
+!theme plain
+autonumber
+title Secuencia CU-06: Priorizar Backlog por Retorno ROSI
+
+actor "Gerente / DevSecOps" as G
+participant "Panel Decisiones" as UI
+participant "CalculadoraROSI" as ROSI
+participant "AnaliticaAvanzada" as ADV
+database "Supabase DWH" as DB
+
+G -> UI : Consulta Panel de Decisiones
+UI -> ROSI : priorizar_backlog(hallazgos)
+ROSI -> ROSI : Calcula ΔALE, ROSI% y Soles Salvados
+ROSI --> UI : Top 3 Acciones y Matriz ROSI
+UI -> ADV : proyectar_costo_inaccion(30 días)
+ADV --> UI : Curva de costo de inacción
+G -> UI : Aprueba presupuesto
+UI -> DB : Registra decisión
+UI --> G : Confirmación
+@enduml

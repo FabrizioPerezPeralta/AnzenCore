@@ -1,0 +1,118 @@
+name: Generate Diagrams & Documentation
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+    paths:
+      - 'app/**'
+      - 'infra/terraform/**'
+      - 'docs/**'
+      - '.github/workflows/documentation.yml'
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  generate-diagrams:
+    name: Generate Architecture & UML Diagrams
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install Graphviz
+        run: sudo apt-get update && sudo apt-get install -y graphviz
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Diagram Tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install pylint eralchemy2 pillow
+
+      - name: Create Diagrams Directory
+        run: mkdir -p docs/diagrams
+
+      - name: Generate UML Diagrams (Pyreverse)
+        run: |
+          pyreverse -o png -p AnzenCore app/
+          mv classes_AnzenCore.png docs/diagrams/
+          mv packages_AnzenCore.png docs/diagrams/
+
+      - name: Generate Automated ETL Process & Cloud Infrastructure Architecture Diagrams
+        run: |
+          python -X utf8 app/dashboard/services/generador_diagramas_arquitectura.py
+
+      - name: Azure login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.6"
+
+      - name: Generate Terraform Dependency Graph (Supplemental)
+        working-directory: infra/terraform/environments/prod
+        env:
+          ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          ARM_USE_OIDC: "true"
+        run: |
+          terraform init -backend-config="use_oidc=true"
+          terraform graph | dot -Tpng > ../../../../docs/diagrams/terraform_dependency_graph.png
+
+      - name: Setup Terraform Docs
+        uses: terraform-docs/gh-actions@v1.2.0
+        with:
+          working-dir: infra/terraform/environments/prod
+          output-file: ../../../../docs/arquitectura/infraestructura.md
+          output-method: replace
+          git-push: "false"
+
+      - name: Commit Generated Docs and Diagrams
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "docs: auto-generate UML, ETL process, Cloud Infrastructure and Terraform docs [skip ci]"
+
+      - name: Install MkDocs and Plugins
+        run: |
+          pip install mkdocs-material mkdocs-swagger-ui-tag mkdocs-with-pdf
+
+      - name: Build and Deploy MkDocs
+        run: mkdocs build
+
+      - name: Upload Documentation Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: anzencore-documentacion
+          path: site/
+
+      - name: Deploy MkDocs to Azure Static Website
+        run: |
+          STORAGE_NAME=$(az storage account list -g rg-anzencore-prod --query "[?contains(name, 'docs')].name" -o tsv)
+          
+          if [ -z "$STORAGE_NAME" ]; then
+            echo "El Storage Account aún no existe. Terraform lo creará pronto. Se subirá a Azure en el próximo push."
+            exit 0
+          fi
+          
+          echo "Asegurando que Static Website esté activado..."
+          az storage blob service-properties update --account-name $STORAGE_NAME --static-website --404-document 404.html --index-document index.html
+          
+          echo "Subiendo sitio web a $STORAGE_NAME..."
+          az storage blob upload-batch -s site/ -d '$web' --account-name $STORAGE_NAME --overwrite
+          
+          DOCS_URL=$(az storage account show -n $STORAGE_NAME -g rg-anzencore-prod --query "primaryEndpoints.web" -o tsv)
+          echo "¡Documentación en vivo en: $DOCS_URL!"

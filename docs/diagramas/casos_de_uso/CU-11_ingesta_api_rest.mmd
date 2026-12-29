@@ -1,0 +1,10 @@
+flowchart LR
+    MOB["Agente Móvil Android"]
+
+    subgraph SYS["AnzenCore - CU-11"]
+        CU11(["CU-11: Enviar Telemetría y Hallazgos vía API REST"])
+        JWT(["Validar Bearer JWT y Rate Limit (slowapi)"])
+    end
+
+    MOB --> CU11
+    CU11 -.->|"include"| JWT

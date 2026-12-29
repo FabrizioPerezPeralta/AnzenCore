@@ -1,0 +1,151 @@
+name: Terraform & IaC Cost Report (FinOps)
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      dashboard_image:
+        type: string
+        required: false
+        default: ""
+      api_image:
+        type: string
+        required: false
+        default: ""
+  pull_request:
+    paths:
+      - "infra/terraform/**"
+      - "infracost.yml"
+      - "app/dashboard/services/iac_cost_service.py"
+  push:
+    branches:
+      - master
+    paths:
+      - "infra/terraform/**"
+      - "infracost.yml"
+      - "app/dashboard/services/iac_cost_service.py"
+
+jobs:
+  iac-cost-report:
+    name: IaC Cost Report (Terraform / OpenTofu / Infracost)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup Terraform / OpenTofu
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.6"
+
+      - name: Validate Terraform HCL syntax across environments (dev, staging, prod)
+        run: |
+          for env_dir in infra/terraform/environments/dev infra/terraform/environments/staging infra/terraform/environments/prod; do
+            echo "Validating $env_dir..."
+            terraform -chdir="$env_dir" init -backend=false
+            terraform -chdir="$env_dir" validate
+          done
+
+      - name: Setup Infracost CLI
+        uses: infracost/actions/setup@v3
+        continue-on-error: true
+        env:
+          INFRACOST_API_KEY: ${{ secrets.INFRACOST_API_KEY }}
+
+      - name: Run Infracost Breakdown (when INFRACOST_API_KEY is configured)
+        if: env.INFRACOST_API_KEY != ''
+        env:
+          INFRACOST_API_KEY: ${{ secrets.INFRACOST_API_KEY }}
+        run: |
+          infracost breakdown --config-file infracost.yml --format table
+          infracost breakdown --config-file infracost.yml --format json --out-file infra/terraform/infracost-breakdown.json
+
+      - name: Generate FinOps IaC Cost Report (USD & PEN) and GitHub Step Summary
+        run: |
+          python -X utf8 app/dashboard/services/iac_cost_service.py
+          cat docs/arquitectura/REPORTE_COSTOS_IAC.md >> $GITHUB_STEP_SUMMARY
+
+      - name: Upload IaC Cost Report Artifact (JSON & Markdown)
+        uses: actions/upload-artifact@v4
+        with:
+          name: terraform-iac-cost-report
+          path: |
+            infra/terraform/cost-report.json
+            docs/arquitectura/REPORTE_COSTOS_IAC.md
+
+  terraform:
+    name: Terraform Provisioning (Azure Container Apps)
+    needs: iac-cost-report
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    defaults:
+      run:
+        working-directory: infra/terraform/environments/prod
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Azure login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.6"
+
+      - name: Terraform init
+        env:
+          ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          ARM_USE_OIDC: "true"
+        run: |
+          terraform init -backend-config="use_oidc=true"
+
+      - name: Terraform validate
+        run: terraform validate
+
+      - name: Terraform plan
+        run: |
+          terraform plan -out=tfplan \
+            -var="supabase_url=${{ vars.SUPABASE_URL }}" \
+            -var="supabase_key=${{ secrets.SUPABASE_KEY }}" \
+            -var="supabase_service_role_key=${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -var="project_name=anzencore" \
+            -var="environment=prod" \
+            -var="location=eastus" \
+            -var="dashboard_image=${{ inputs.dashboard_image || 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest' }}" \
+            -var="api_image=${{ inputs.api_image || 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest' }}"
+        env:
+          ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          ARM_USE_OIDC: "true"
+
+      - name: Upload plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: terraform-plan
+          path: infra/terraform/environments/prod/tfplan
+
+      - name: Terraform apply
+        if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        run: terraform apply -auto-approve tfplan
+        env:
+          ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          ARM_USE_OIDC: "true"

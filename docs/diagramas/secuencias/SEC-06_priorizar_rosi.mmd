@@ -1,0 +1,18 @@
+sequenceDiagram
+    autonumber
+    actor G as Gerente / DevSecOps
+    participant UI as Panel de Decisiones
+    participant ROSI as CalculadoraROSI
+    participant ADV as AnaliticaAvanzada
+    participant DB as Supabase DWH
+
+    G->>UI: Abre Panel de Decisiones y Backlog ROI
+    UI->>ROSI: priorizar_backlog(hallazgos, ale_inicial, tarifa_hora=95)
+    ROSI->>ROSI: Calcula Costo Remediación, ΔALE (Pérdida Evitada) y ROSI (%)
+    ROSI->>ROSI: Ordena descendentemente por Soles Salvados / S/. 1.00 Invertido
+    ROSI-->>UI: Top 3 Acciones de Mayor Impacto + Matriz ROSI
+    UI->>ADV: proyectar_costo_inaccion(prioridad_1, dias=30)
+    ADV-->>UI: Curva de inflación del costo por postergación
+    G->>UI: Aprueba presupuesto de remediación
+    UI->>DB: Registra aprobación de inversión
+    UI-->>G: Confirmación y actualización de ROI proyectado

@@ -1,0 +1,48 @@
+flowchart TB
+    subgraph CLIENTS["Componentes Clientes"]
+        C1["«component»\nBrowser Web"]
+        C2["«component»\nAgente Móvil Android\n(AnzenCore_Agent.apk)"]
+        C3["«component»\nClientes MCP Externos"]
+    end
+
+    subgraph PRES["Componentes de Presentación (Streamlit MVC)"]
+        P1["«component»\nDashboardView\n(Observatorio, 4 Dashboards, 7 Reportes)"]
+        P2["«component»\nDashboardController"]
+        P3["«component»\nSupabaseModel"]
+    end
+
+    subgraph GATEWAY["Componentes API & MCP"]
+        G1["«component»\nFastAPI Gateway\n(SlowAPI + Bearer JWT)"]
+        G2["«component»\nServidor MCP\n(app.mcp.server - JSON-RPC 2.0)"]
+        G3["«component»\nReportExportService\n(ReportLab PDF)"]
+    end
+
+    subgraph CORE["Componentes de Dominio y Analítica"]
+        S1["«component»\nMotor SAST & SBS\n(ApkAnalyzer, Clasificador, ReglasFintech)"]
+        S2["«component»\nMotor Cuantitativo BI\n(FAIR, Monte Carlo, ROSI, Analítica)"]
+        S3["«component»\nMotor RAG Híbrido\n(BM25 + RRF + MMR)"]
+        S4["«component»\nMotor FinOps & ODS\n(IaCCostService, MapeadorODS)"]
+    end
+
+    subgraph DATA["Componentes de Persistencia y Lakehouse"]
+        D1["«component»\nETLAutomatizado & DWHClient"]
+        D2[("«database»\nSupabase PostgreSQL\nOLTP + Star Schema")]
+        D3[("«database»\nQdrantVectorStore 384D")]
+        D4[("«storage»\nAzure ADLS Gen2\nBronze / Silver / Gold")]
+    end
+
+    C1 -->|"HTTPS :8501"| P1
+    P1 --> P2
+    P2 --> P3
+    P2 --> S1 & S2 & S3 & S4
+
+    C2 -->|"REST :8000"| G1
+    G1 --> S1 & S3 & G3
+
+    C3 -->|"stdio JSON-RPC"| G2
+    G2 --> S3 & S4 & G3
+
+    P3 --> D2
+    S1 & S2 --> D1
+    D1 --> D2 & D4
+    S3 --> D3 & D2

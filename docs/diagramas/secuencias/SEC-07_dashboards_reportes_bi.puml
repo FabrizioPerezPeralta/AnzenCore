@@ -1,0 +1,23 @@
+@startuml
+!theme plain
+autonumber
+title Secuencia CU-07: Visualizar 4 Dashboards BI y 7 Reportes Temporales
+
+actor "Gerente / Auditor" as U
+participant "DashboardView" as UI
+participant "DWHClient" as DWH
+participant "ReportesTiempoService" as REP
+participant "AnaliticaAvanzada" as ADV
+database "Supabase PostgreSQL" as DB
+
+U -> UI : Selecciona Dashboard y filtros (Año/Mes/Día)
+UI -> DWH : consultar_vistas_gold(filtros)
+DWH -> DB : Query vw_gold_* (TTL 30s)
+DB --> DWH : Datos agregados
+DWH --> UI : KPIs ejecutivos
+UI -> REP : generar_7_reportes(anio, mes, dia)
+REP --> UI : Series temporales
+UI -> ADV : calcular_4_pilares(datos)
+ADV --> UI : Forecasting, Z-Score, Kill Chain, Costo Inacción
+UI --> U : Renderiza Dashboards y Reportes
+@enduml

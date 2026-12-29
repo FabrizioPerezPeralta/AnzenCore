@@ -1,0 +1,16 @@
+streamlit
+supabase
+pandas
+requests
+streamlit-autorefresh
+fastapi>=0.115.0,<0.140.0
+python-multipart
+uvicorn
+pydantic
+pytest
+pytest-cov
+httpx
+reportlab
+slowapi
+plotly
+qdrant-client

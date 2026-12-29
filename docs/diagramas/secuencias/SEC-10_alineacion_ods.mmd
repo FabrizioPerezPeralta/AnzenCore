@@ -1,0 +1,15 @@
+sequenceDiagram
+    autonumber
+    actor U as Gerente / Auditor SBS
+    participant UI as Dash Negocio (ODS)
+    participant ODS as MapeadorODS
+    participant DB as Supabase DWH (map_categoria_ods)
+
+    U->>UI: Selecciona sector económico (Fintech / Salud / Educación)
+    UI->>ODS: evaluar_alineacion_ods(sector, hallazgos_masvs)
+    ODS->>DB: Consulta matriz map_categoria_ods
+    DB-->>ODS: Mapeo de controles MASVS v2 a Agenda 2030
+    ODS->>ODS: Fija ODS 9 y ODS 16 + asigna ODS sectorial (8 Fintech / 3 Salud / 4 Educ.)
+    ODS->>ODS: Calcula indicador propio "% apps del sector que cumplen MASVS L1"
+    ODS-->>UI: Puntajes de sostenibilidad y brecha frente a meta 85%
+    UI-->>U: Renderiza matriz ODS e indicador de cumplimiento

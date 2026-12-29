@@ -1,0 +1,60 @@
+name: Scheduled ETL & Simulation
+
+on:
+  schedule:
+    # Corre todos los días a las 02:00 AM UTC (21:00 PET)
+    - cron: '0 2 * * *'
+  workflow_dispatch: # Permite ejecutarlo manualmente desde GitHub Actions
+
+jobs:
+  run-etl:
+    name: Run DWH Medallion ETL Pipeline & Stochastic Simulators
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Run Medallion ETL Pipeline (Bronze -> Silver -> Gold)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          echo "Ejecutando proceso ETL Medallon (Bronze -> Silver -> Gold)..."
+          python -m app.dwh.etl_pipeline
+
+      - name: Run Automated Periodic ETL Pipeline (Extract -> Transform -> Load Star Schema)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          echo "Ejecutando proceso automatizado de carga periódica ETL hacia el Data Warehouse..."
+          python -X utf8 app/dashboard/services/etl_automatizado.py
+
+      - name: Run Stochastic Monte Carlo & ROSI Financial Simulators
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          echo "Ejecutando simuladores estocásticos FAIR / Monte Carlo (10,000 iteraciones) y ROSI..."
+          python -X utf8 app/dashboard/services/simulacion_escenarios.py
+          python -X utf8 app/dashboard/services/calculadora_rosi.py
+
+      - name: Upload DWH ETL Snapshot Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dwh-etl-periodic-snapshot
+          path: data/etl_snapshots/ultimo_lote_etl_dwh.json
+          retention-days: 30

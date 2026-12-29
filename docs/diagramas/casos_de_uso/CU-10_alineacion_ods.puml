@@ -1,0 +1,17 @@
+@startuml
+!theme plain
+left to right direction
+title Caso de Uso CU-10: Evaluar Alineación ODS (map_categoria_ods)
+
+actor "Gerente / CISO" as GER
+actor "Auditor SBS" as AUD
+
+rectangle "AnzenCore" {
+  usecase "CU-10: Evaluar Alineación ODS\n(ODS 9, 16 + ODS 8/3/4 Sectorial)" as UC10
+  usecase "Calcular Indicador Propio\n(% Apps MASVS L1)" as IND
+}
+
+GER --> UC10
+AUD --> UC10
+UC10 ..> IND : <<include>>
+@enduml

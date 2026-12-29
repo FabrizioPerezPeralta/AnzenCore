@@ -1,0 +1,12 @@
+flowchart LR
+    GER["Gerente / CISO"]
+    AUD["Auditor SBS"]
+
+    subgraph SYS["AnzenCore - CU-07"]
+        CU07(["CU-07: Visualizar 4 Dashboards BI y 7 Reportes Temporales"])
+        FIL(["Filtrar por Año / Mes / Día (dim_tiempo)"])
+    end
+
+    GER --> CU07
+    AUD --> CU07
+    CU07 -.->|"include"| FIL

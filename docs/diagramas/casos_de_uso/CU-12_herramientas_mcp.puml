@@ -1,0 +1,15 @@
+@startuml
+!theme plain
+left to right direction
+title Caso de Uso CU-12: Invocar Herramientas MCP (JSON-RPC 2.0)
+
+actor "Cliente IA / MCP\n(Claude, Cursor, Antigravity)" as MCP
+
+rectangle "AnzenCore" {
+  usecase "CU-12: Invocar Herramientas y Recursos MCP\n(7 Tools + 4 Resources sobre stdio)" as UC12
+  usecase "CU-08: Consultar RAG / PDF" as UC8
+}
+
+MCP --> UC12
+UC12 ..> UC8 : <<include>>
+@enduml

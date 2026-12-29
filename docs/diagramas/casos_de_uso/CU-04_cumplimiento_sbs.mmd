@@ -1,0 +1,12 @@
+flowchart LR
+    AUD["Auditor SBS"]
+    DEV["Analista DevSecOps"]
+
+    subgraph SYS["AnzenCore - CU-04"]
+        CU04(["CU-04: Evaluar Cumplimiento Normativo SBS N° 504-2021"])
+        DICT(["Emitir Dictamen APROBADO / CONDICIONADO / RECHAZADO"])
+    end
+
+    AUD --> CU04
+    DEV --> CU04
+    CU04 -.->|"include"| DICT

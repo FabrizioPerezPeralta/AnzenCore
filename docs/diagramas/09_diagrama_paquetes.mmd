@@ -1,0 +1,32 @@
+flowchart TB
+    subgraph ROOT["Paquete Principal: app"]
+        subgraph COMMON["app.common"]
+            C1["constants.py"]
+            C2["severity.py"]
+        end
+        subgraph API["app.api"]
+            A1["main.py, auth.py, limiter.py"]
+            A2["routes: health, reports, chat, analizar"]
+            A3["schemas & services"]
+        end
+        subgraph DASH["app.dashboard"]
+            D1["views: dashboard_view.py"]
+            D2["controllers: dashboard_controller.py"]
+            D3["models: supabase_model.py"]
+            D4["services: SAST, FAIR, MonteCarlo, ROSI, BI, RAG, FinOps"]
+            D5["config: kb.py, reglas_fintech.py, settings.py, styles.py"]
+        end
+        subgraph DWH["app.dwh"]
+            W1["etl_pipeline.py"]
+            W2["schema_dwh.sql"]
+        end
+        subgraph MCP["app.mcp"]
+            M1["server.py (JSON-RPC 2.0 stdio)"]
+        end
+    end
+
+    DASH --> COMMON
+    API --> COMMON
+    API --> DASH
+    DWH --> DASH
+    MCP --> DASH

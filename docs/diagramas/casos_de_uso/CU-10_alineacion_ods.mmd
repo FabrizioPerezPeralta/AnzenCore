@@ -1,0 +1,12 @@
+flowchart LR
+    GER["Gerente / CISO"]
+    AUD["Auditor SBS"]
+
+    subgraph SYS["AnzenCore - CU-10"]
+        CU10(["CU-10: Evaluar Alineación ODS (map_categoria_ods)"])
+        IND(["Calcular Indicador % Apps MASVS L1"])
+    end
+
+    GER --> CU10
+    AUD --> CU10
+    CU10 -.->|"include"| IND

@@ -1,0 +1,15 @@
+@startuml
+!theme plain
+left to right direction
+title Caso de Uso CU-09: Consultar Costos Cloud FinOps (Terraform / Infracost)
+
+actor "Gerente / CISO" as GER
+
+rectangle "AnzenCore" {
+  usecase "CU-09: Consultar Costos Cloud FinOps\n(Terraform / Infracost en USD y PEN)" as UC9
+  usecase "Comparar Ambientes\n(dev / staging / prod vs AKS/IaaS)" as CMP
+}
+
+GER --> UC9
+UC9 ..> CMP : <<include>>
+@enduml

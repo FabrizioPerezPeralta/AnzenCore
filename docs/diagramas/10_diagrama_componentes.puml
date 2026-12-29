@@ -1,0 +1,71 @@
+@startuml
+!theme plain
+title Diagrama de Componentes - Sistema AnzenCore v1.0
+
+skinparam componentStyle uml2
+
+package "Capa de Clientes y Canales" {
+  [Browser Web\n(Streamlit UI)] as CompBrowser
+  [Agente Móvil Android\n(AnzenCore_Agent.apk)] as CompMobile
+  [Clientes MCP Externos\n(Claude, Cursor, VS Code, Antigravity)] as CompMCPClient
+}
+
+package "Capa de Presentación (Streamlit MVC)" {
+  [DashboardView\n(Observatorio + 4 Dashboards BI\n+ 7 Reportes + Chat UI)] as CompView
+  [DashboardController] as CompController
+  [SupabaseModel] as CompModel
+}
+
+package "Capa API Gateway (FastAPI)" {
+  [FastAPI Router & Auth\n(SlowAPI + Bearer JWT)] as CompAPI
+  [ReportExportService\n(ReportLab PDF)] as CompPDF
+}
+
+package "Capa de Servicios Analíticos, SAST e IA" {
+  [Motor SAST & Comparador\n(ApkAnalyzer, ClasificadorOwaspCvss,\nApkVersionComparator, EvaluadorReglasFintech)] as CompSAST
+  [Motor Cuantitativo BI\n(ModeloFinancieroFAIR, SimuladorMonteCarlo,\nCalculadoraROSI, AnaliticaAvanzada)] as CompBI
+  [Motor Temporal, ODS & FinOps\n(ReportesTiempoService, SecurityMetricsService,\nMapeadorODS, IaCCostService)] as CompSupport
+  [Motor RAG Híbrido\n(RagAssistantService: BM25 + RRF + MMR)] as CompRAG
+  [Servidor MCP\n(app.mcp.server)] as CompMCPServer
+}
+
+package "Capa de Datos, Vectorial y Lakehouse" {
+  [ETLAutomatizado & DWHClient] as CompETL
+  database "Supabase PostgreSQL\n(OLTP + Star Schema + Vistas Gold)" as CompDB
+  database "QdrantVectorStore 384D\n(Local Disk / HTTP / SQLite)" as CompQdrant
+  storage "Azure ADLS Gen2\n(Bronze / Silver / Gold)" as CompADLS
+}
+
+interface "HTTPS :8501" as IWeb
+interface "REST / OpenAPI :8000" as IRest
+interface "JSON-RPC 2.0 (stdio)" as IMCP
+
+CompBrowser --> IWeb
+IWeb -- CompView
+CompView --> CompController
+CompController --> CompModel
+CompController --> CompSAST
+CompController --> CompBI
+CompController --> CompSupport
+CompController --> CompRAG
+
+CompMobile --> IRest
+IRest -- CompAPI
+CompAPI --> CompSAST
+CompAPI --> CompRAG
+CompAPI --> CompPDF
+
+CompMCPClient --> IMCP
+IMCP -- CompMCPServer
+CompMCPServer --> CompRAG
+CompMCPServer --> CompSupport
+CompMCPServer --> CompPDF
+
+CompModel --> CompDB
+CompSAST --> CompETL
+CompBI --> CompETL
+CompETL --> CompDB
+CompETL --> CompADLS
+CompRAG --> CompQdrant
+CompRAG --> CompDB
+@enduml

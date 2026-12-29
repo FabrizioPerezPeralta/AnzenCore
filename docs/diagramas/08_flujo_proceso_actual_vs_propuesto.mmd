@@ -1,0 +1,15 @@
+flowchart TB
+    subgraph ACTUAL["Proceso Actual (Manual y Desconectado)"]
+        A1["Inicio: Recepción de APK para auditoría"] --> A2["Análisis manual o SAST aislado (solo CWE/CVSS)"]
+        A2 --> A3["Generación manual de informe técnico en Excel/Word"]
+        A3 --> A4["Gerencia no comprende impacto financiero ni prioridad"]
+        A4 --> A5["Remediación subjetiva sin cálculo ROSI ni validación SBS"]
+    end
+
+    subgraph PROPUESTO["Proceso Propuesto (AnzenCore Automatizado)"]
+        P1["Inicio: Carga de APK en Dashboard o vía API/Agente"] --> P2["Deofuscación SAST + Clasificación OWASP MASVS v2 / CVSS v3.1"]
+        P2 --> P3["Evaluación automática Reglas SBS N° 504-2021 (FINTECH-01..05)"]
+        P3 --> P4["Simulación FAIR + Monte Carlo (10,000 iter) + ROSI"]
+        P4 --> P5["Carga ETL idempotente a Star Schema + Qdrant 384D"]
+        P5 --> P6["4 Dashboards BI + 7 Reportes + Asistente RAG/PDF + Matriz ODS"]
+    end

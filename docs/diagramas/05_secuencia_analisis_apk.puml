@@ -1,0 +1,28 @@
+@startuml
+!theme plain
+autonumber
+title Secuencia de Análisis SAST de APK, Cuantificación FAIR/ROSI y Carga ETL
+
+actor "Analista DevSecOps" as U
+participant "Streamlit View" as UI
+participant "DashboardController" as CTL
+participant "ApkAnalyzer\n+ ClasificadorOWASP" as SAST
+participant "EvaluadorReglasFintech\n(SBS 504-2021)" as SBS
+participant "FAIR + MonteCarlo\n+ CalculadoraROSI" as FIN
+participant "ETLAutomatizado" as ETL
+database "Supabase PostgreSQL\n(OLTP + Star Schema)" as DB
+
+U -> UI : Sube binario .APK
+UI -> CTL : procesar_escaneo_apk(archivo)
+CTL -> SAST : analizar_apk(bytes)
+SAST --> CTL : Hallazgos (CWE, OWASP Mobile 2024, MASVS v2, CVSS v3.1)
+CTL -> SBS : evaluar_reglas_fintech(hallazgos)
+SBS --> CTL : Dictamen SBS (APROBADO / CONDICIONADO / RECHAZADO)
+CTL -> FIN : simular_y_calcular_rosi(hallazgos, N=10000)
+FIN --> CTL : SLE, ALE (P10/P50/P90), ROSI %, Soles Salvados
+CTL -> ETL : cargar_dwh_idempotente(datos)
+ETL -> DB : UPSERT dimensiones + FACT_HALLAZGOS_FINANCIEROS
+DB --> CTL : OK
+CTL --> UI : Actualiza 4 Dashboards BI y Security Score
+UI --> U : Muestra resultados y permite exportar reporte
+@enduml

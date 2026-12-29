@@ -1,0 +1,86 @@
+@startuml
+!theme plain
+title Modelo Dimensional en Estrella (Data Warehouse AnzenCore - Ralph Kimball)
+
+entity "FACT_HALLAZGOS_FINANCIEROS" as FACT {
+  * id_hecho : VARCHAR <<PK>>
+  --
+  * id_tiempo : INT <<FK>>
+  * scan_id : UUID <<FK>>
+  * id_taxonomia : VARCHAR <<FK>>
+  * id_regla_fintech : VARCHAR <<FK>>
+  * id_mapeo_ods : VARCHAR <<FK>>
+  cvss_base_score : NUMERIC
+  sle_esperado_pen : NUMERIC
+  ale_p10_pen : NUMERIC
+  ale_p50_pen : NUMERIC
+  ale_p90_pen : NUMERIC
+  costo_remediacion_pen : NUMERIC
+  perdida_evitada_pen : NUMERIC
+  rosi_porcentaje : NUMERIC
+  soles_salvados_ratio : NUMERIC
+}
+
+entity "DIM_TIEMPO" as DT {
+  * id_tiempo : INT <<PK>>
+  --
+  fecha : DATE
+  anio : INT
+  trimestre : INT
+  mes : INT
+  mes_nombre : VARCHAR
+  dia : INT
+}
+
+entity "DIM_APLICACION_APK" as DA {
+  * scan_id : UUID <<PK>>
+  --
+  file_name : VARCHAR
+  package_name : VARCHAR
+  version_name : VARCHAR
+  file_hash_sha256 : VARCHAR
+  dictamen_sbs : VARCHAR
+  severity_max : VARCHAR
+  findings_count : INT
+}
+
+entity "DIM_TAXONOMIA_SEGURIDAD" as DX {
+  * id_taxonomia : VARCHAR <<PK>>
+  --
+  finding_type : VARCHAR
+  cwe_id : VARCHAR
+  owasp_mobile_2024 : VARCHAR
+  masvs_v2_category : VARCHAR
+  masvs_v2_control : VARCHAR
+  masvs_level : VARCHAR
+  cvss_vector : VARCHAR
+}
+
+entity "DIM_REGLA_FINTECH" as DR {
+  * codigo_regla : VARCHAR <<PK>>
+  --
+  nombre_regla : VARCHAR
+  prioridad : VARCHAR
+  es_bloqueante : BOOLEAN
+  articulo_sbs : VARCHAR
+}
+
+entity "MAP_CATEGORIA_ODS" as ODS {
+  * id_mapeo : VARCHAR <<PK>>
+  --
+  categoria_masvs : VARCHAR
+  control_masvs : VARCHAR
+  nivel_masvs : VARCHAR
+  sector : VARCHAR
+  ods_primario : VARCHAR
+  ods_secundario : VARCHAR
+  ods_sectorial : VARCHAR
+  peso_sostenibilidad : NUMERIC
+}
+
+FACT }o--|| DT
+FACT }o--|| DA
+FACT }o--|| DX
+FACT }o--|| DR
+FACT }o--|| ODS
+@enduml

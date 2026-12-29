@@ -1,0 +1,27 @@
+@startuml
+!theme plain
+autonumber
+title Secuencia CU-12: Invocar Herramientas MCP (JSON-RPC 2.0 sobre stdio)
+
+actor "Cliente IA / MCP" as C
+participant "app.mcp.server\n(JSON-RPC 2.0 stdio)" as MCP
+participant "RagAssistantService" as RAG
+participant "Servicios BI / FinOps / ODS" as BI
+participant "ReportExportService" as PDF
+
+C -> MCP : tools/list & resources/list
+MCP --> C : 7 tools + 4 resources
+C -> MCP : tools/call (nombre, argumentos)
+alt RAG / PDF
+  MCP -> RAG : consultar()
+  RAG --> MCP : Respuesta grounded
+  opt generar_reporte_pdf
+    MCP -> PDF : generar_pdf()
+    PDF --> MCP : Ruta PDF
+  end
+else BI / FinOps / ODS
+  MCP -> BI : consultar_metricas()
+  BI --> MCP : Datos JSON
+end
+MCP --> C : Respuesta JSON-RPC 2.0
+@enduml

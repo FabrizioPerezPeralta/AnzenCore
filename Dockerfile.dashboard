@@ -1,0 +1,28 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+ENV STREAMLIT_SERVER_HEADLESS=true
+ENV STREAMLIT_SERVER_ADDRESS=0.0.0.0
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir -r requirements.txt
+
+COPY anzencore_app.py ./anzencore_app.py
+COPY README.md ./README.md
+COPY app ./app
+COPY assets ./assets
+COPY data ./data
+COPY docs ./docs
+COPY infra/terraform ./infra/terraform
+
+RUN mkdir -p /root/.streamlit
+COPY .streamlit /root/.streamlit
+
+EXPOSE 8501
+
+CMD ["streamlit", "run", "anzencore_app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+

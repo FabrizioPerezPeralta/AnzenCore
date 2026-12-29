@@ -1,0 +1,17 @@
+@startuml
+!theme plain
+left to right direction
+title Caso de Uso CU-06: Priorizar Backlog por Retorno ROSI
+
+actor "Gerente / CISO" as GER
+actor "Analista DevSecOps" as DEV
+
+rectangle "AnzenCore" {
+  usecase "CU-06: Priorizar Backlog por ROSI\n(Soles Salvados / Sol Invertido)" as UC6
+  usecase "Proyectar Costo de Inacción\n(30 días)" as INAC
+}
+
+GER --> UC6
+DEV --> UC6
+INAC ..> UC6 : <<extend>>
+@enduml

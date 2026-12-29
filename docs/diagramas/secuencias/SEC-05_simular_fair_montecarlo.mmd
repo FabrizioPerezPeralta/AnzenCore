@@ -1,0 +1,17 @@
+sequenceDiagram
+    autonumber
+    actor G as Gerente / CISO
+    participant UI as Dash Gerencia
+    participant FAIR as ModeloFinancieroFAIR
+    participant MC as SimuladorMonteCarlo
+    participant DB as Supabase DWH
+
+    G->>UI: Selecciona APK o portafolio para simulación financiera
+    UI->>FAIR: calcular_sle_y_aro(hallazgos, u_it=5350)
+    FAIR-->>UI: SLE (6 componentes en PEN) y ARO base
+    UI->>MC: simular_escenarios_apk(hallazgos, n_iter=10000)
+    MC->>MC: Genera semilla reproducible por firma de hallazgos
+    MC->>MC: Ejecuta 10,000 iteraciones con distribución Beta-PERT (λ=4)
+    MC-->>UI: Percentiles ALE P10 (Optimista), P50 (Esperado), P90 (Catastrófico)
+    UI->>DB: Persiste resultados en FACT_HALLAZGOS_FINANCIEROS / fact_rosi_simulation
+    UI-->>G: Renderiza tarjetas P10/P50/P90 y Semáforo de Riesgo Global

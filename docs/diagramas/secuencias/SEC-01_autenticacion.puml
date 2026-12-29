@@ -1,0 +1,26 @@
+@startuml
+!theme plain
+autonumber
+title Secuencia CU-01: Autenticarse y Gestionar Sesión (PBKDF2)
+
+actor "Usuario" as U
+participant "DashboardView" as UI
+participant "DashboardController" as CTL
+participant "SupabaseModel" as MOD
+database "Supabase PostgreSQL" as DB
+
+U -> UI : Ingresa correo y contraseña
+UI -> CTL : autenticar_usuario(email, password)
+CTL -> MOD : obtener_usuario_por_email(email)
+MOD -> DB : SELECT * FROM usuarios WHERE email = ?
+DB --> MOD : Registro (salt + hash PBKDF2)
+MOD --> CTL : Datos usuario
+CTL -> CTL : Verifica PBKDF2-HMAC-SHA256 (260,000 iter)
+alt Credenciales válidas
+  CTL --> UI : Sesión autenticada
+  UI --> U : Acceso a Suite BI AnzenCore
+else Inválidas
+  CTL --> UI : Error de acceso
+  UI --> U : Mensaje de error
+end
+@enduml

@@ -1,0 +1,113 @@
+[
+  {
+    "id": "eval-01-finops-prod",
+    "pregunta": "¿Cuánto cuesta la infraestructura cloud en prod con Terraform e Infracost?",
+    "expected_intents": ["finops_costos"],
+    "expected_doc_prefixes": ["iac-cost-prod"]
+  },
+  {
+    "id": "eval-02-finops-dev",
+    "pregunta": "Presupuesto mensual de Azure y Supabase en ambiente dev",
+    "expected_intents": ["finops_costos"],
+    "expected_doc_prefixes": ["iac-cost-dev"]
+  },
+  {
+    "id": "eval-03-fair-2026",
+    "pregunta": "¿Cuál es el riesgo financiero ALE P50 y ROSI en enero 2026?",
+    "expected_intents": ["financiero_rosi", "riesgo_fair"],
+    "expected_doc_prefixes": ["olap-kpis", "scan-", "finding-"]
+  },
+  {
+    "id": "eval-04-sbs-compliance",
+    "pregunta": "¿Qué aplicaciones cumplen con la normativa SBS 504-2021 y FINTECH-01?",
+    "expected_intents": ["cumplimiento_sbs"],
+    "expected_doc_prefixes": ["regla-fintech-01", "scan-"]
+  },
+  {
+    "id": "eval-05-ods-salud",
+    "pregunta": "¿Cómo aporta AnzenCore a los ODS y MASVS L1 en el sector Salud?",
+    "expected_intents": ["sostenibilidad_ods"],
+    "expected_doc_prefixes": ["ods-salud"]
+  },
+  {
+    "id": "eval-06-app-billetera",
+    "pregunta": "Hallazgos críticos de BilleteraDigitalRapida y CWE-94",
+    "expected_intents": ["metricas_seguridad"],
+    "expected_doc_prefixes": ["finding-", "scan-"]
+  },
+  {
+    "id": "eval-07-etl-medallion",
+    "pregunta": "¿Cómo funciona el pipeline ETL, las capas Bronze Silver Gold del Lakehouse y el cron?",
+    "expected_intents": ["etl_lakehouse"],
+    "expected_doc_prefixes": ["etl-snapshot", "doc-dwh.md", "doc-diagramas.md"]
+  },
+  {
+    "id": "eval-08-mcp-server",
+    "pregunta": "¿Cómo conecto Claude Desktop o Cursor al servidor MCP JSON-RPC de AnzenCore?",
+    "expected_intents": ["documentacion_tecnica"],
+    "expected_doc_prefixes": ["doc-mcp_rag.md", "doc-README.md"]
+  },
+  {
+    "id": "eval-09-multi-intent",
+    "pregunta": "Dame los costos IaC de prod junto con el riesgo financiero ALE de 2026",
+    "expected_intents": ["finops_costos", "riesgo_fair"],
+    "expected_doc_prefixes": ["iac-cost-prod", "olap-kpis"]
+  },
+  {
+    "id": "eval-10-semantic-subword",
+    "pregunta": "Problemas criptográficos de certificados SSL y almacenamiento en texto plano",
+    "expected_intents": ["consulta_general", "metricas_seguridad"],
+    "expected_doc_prefixes": ["finding-", "regla-"]
+  },
+  {
+    "id": "eval-11-followup-memory",
+    "pregunta": "¿y en 2025?",
+    "history": [
+      {"role": "user", "content": "¿Cuál es el riesgo financiero ALE en 2026?"}
+    ],
+    "expected_intents": ["riesgo_fair"],
+    "expected_doc_prefixes": ["scan-", "finding-", "olap-kpis"]
+  },
+  {
+    "id": "eval-12-out-of-scope",
+    "pregunta": "Receta de ceviche peruano con limón y ají limo",
+    "expected_intents": ["fuera_de_dominio"],
+    "expected_doc_prefixes": []
+  },
+  {
+    "id": "eval-13-reporte-5-apks",
+    "pregunta": "Hazme un reporte detallado de 5 APKs",
+    "expected_intents": ["reporte_apks"],
+    "expected_doc_prefixes": ["scan-"]
+  },
+  {
+    "id": "eval-14-comparativa-apks",
+    "pregunta": "Compara BancaMovilPeru y BilleteraDigitalRapida",
+    "expected_intents": ["comparativa"],
+    "expected_doc_prefixes": ["scan-", "finding-"]
+  },
+  {
+    "id": "eval-15-remediacion-devsecops",
+    "pregunta": "¿Qué vulnerabilidades debo corregir primero para ahorrar más dinero por hora?",
+    "expected_intents": ["remediacion_priorizada"],
+    "expected_doc_prefixes": ["finding-", "regla-"]
+  },
+  {
+    "id": "eval-16-informe-todas-apks-tabla",
+    "pregunta": "Dame el informe de todas las APKs y genera una tabla completa de todo",
+    "expected_intents": ["reporte_apks"],
+    "expected_doc_prefixes": ["scan-"]
+  },
+  {
+    "id": "eval-17-sql-cwe-sector",
+    "pregunta": "¿Cuál es el CWE más frecuente y agrupa el riesgo ALE por sector?",
+    "expected_intents": ["analitica_agregada"],
+    "expected_doc_prefixes": ["finding-", "scan-", "olap-kpis"]
+  },
+  {
+    "id": "eval-18-presupuesto-whatif",
+    "pregunta": "Tengo un presupuesto de S/. 8,000, ¿qué vulnerabilidades debo corregir primero?",
+    "expected_intents": ["optimizacion_presupuesto"],
+    "expected_doc_prefixes": ["finding-", "regla-"]
+  }
+]

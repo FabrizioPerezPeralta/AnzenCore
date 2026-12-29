@@ -1,0 +1,19 @@
+sequenceDiagram
+    autonumber
+    actor U as Gerente / Auditor SBS
+    participant UI as DashboardView (Streamlit)
+    participant REP as ReportesTiempoService
+    participant ADV as AnaliticaAvanzada
+    participant DWH as DWHClient (Vistas Gold)
+    participant DB as Supabase PostgreSQL
+
+    U->>UI: Selecciona Dashboard BI (Gerencia/Negocio/Técnico) y filtros (Año, Mes, Día)
+    UI->>DWH: consultar_vistas_gold(filtros)
+    DWH->>DB: SELECT * FROM vw_gold_executive_kpis / vw_gold_monthly_trends
+    DB-->>DWH: Datos agregados (caché TTL 30s)
+    DWH-->>UI: KPIs consolidados
+    UI->>REP: generar_7_reportes_temporales(anio, mes, dia)
+    REP-->>UI: Series temporales y tablas filtradas
+    UI->>ADV: ejecutar_4_pilares(datos)
+    ADV-->>UI: Regresión 6m, Z-Score Gauss, Grafo Kill Chain, Costo Inacción
+    UI-->>U: Renderiza gráficos Plotly, Radar MASVS y CMI

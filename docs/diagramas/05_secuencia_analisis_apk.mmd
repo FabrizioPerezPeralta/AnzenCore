@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    actor U as Analista DevSecOps
+    participant UI as Streamlit Dashboard
+    participant CTL as DashboardController
+    participant SAST as ApkAnalyzer + Clasificador
+    participant SBS as EvaluadorReglasFintech
+    participant FIN as FAIR + MonteCarlo + ROSI
+    participant ETL as ETLAutomatizado + DWH
+    participant DB as Supabase PostgreSQL
+
+    U->>UI: Sube archivo binario .APK
+    UI->>CTL: procesar_escaneo_apk(archivo)
+    CTL->>SAST: analizar_apk(bytes)
+    SAST-->>CTL: Manifiesto, permisos, secretos, hallazgos CWE/MASVS/CVSS
+    CTL->>SBS: evaluar_cumplimiento(hallazgos)
+    SBS-->>CTL: Dictamen SBS N° 504-2021 (APROBADO / CONDICIONADO / RECHAZADO)
+    CTL->>FIN: simular_escenarios_apk(hallazgos, 10000 iter)
+    FIN-->>CTL: ALE P10/P50/P90, SLE, ROSI%, Soles Salvados
+    CTL->>ETL: ejecutar_upsert_dimensional(scan, hallazgos, financieros)
+    ETL->>DB: Upsert idempotente (ON CONFLICT DO UPDATE) + Snapshot JSON
+    DB-->>CTL: Confirmación de registro
+    CTL-->>UI: Renderiza KPIs, Security Score, Radar MASVS y Backlog ROI
+    UI-->>U: Visualización interactiva y descarga de reporte

@@ -1,0 +1,22 @@
+sequenceDiagram
+    autonumber
+    actor A as Auditor SBS / Analista
+    participant UI as DashboardView
+    participant SBS as EvaluadorReglasFintech
+    participant CFG as reglas_fintech.py
+    participant DB as Supabase DWH
+
+    A->>UI: Solicita evaluación regulatoria de APK
+    UI->>SBS: evaluar_cumplimiento(hallazgos_apk)
+    SBS->>CFG: Carga reglas FINTECH-01 a FINTECH-05 (SBS N° 504-2021)
+    CFG-->>SBS: Definición de reglas bloqueantes y condicionantes
+    SBS->>SBS: Evalúa secretos (FINTECH-01), Pinning (FINTECH-02), Root (FINTECH-03), R8 (FINTECH-04), Cifrado (FINTECH-05)
+    alt Alguna regla bloqueante activada
+        SBS-->>UI: Dictamen: RECHAZADO (Pase a Producción Bloqueado)
+    else Solo reglas condicionantes
+        SBS-->>UI: Dictamen: APROBADO CONDICIONADO (Con SLA)
+    else Sin incumplimientos críticos
+        SBS-->>UI: Dictamen: APROBADO
+    end
+    SBS->>DB: Registra dictamen_sbs en DIM_APLICACION_APK
+    UI-->>A: Muestra semáforo normativo y detalle por artículo SBS

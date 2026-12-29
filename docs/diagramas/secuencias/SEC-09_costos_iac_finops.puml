@@ -1,0 +1,18 @@
+@startuml
+!theme plain
+autonumber
+title Secuencia CU-09: Consultar Costos Cloud FinOps (Terraform / Infracost)
+
+actor "Gerente / CISO" as G
+participant "Módulo FinOps UI" as UI
+participant "IaCCostService" as IAC
+database "cost-report.json\n& infracost-usage.yml" as FS
+
+G -> UI : Abre Costos IaC (FinOps)
+UI -> IAC : obtener_reporte_costos()
+IAC -> FS : Lee métricas Infracost
+FS --> IAC : Costos por recurso y ambiente
+IAC -> IAC : Convierte USD -> PEN (3.75) y compara vs AKS/IaaS
+IAC --> UI : dev ($5.25), staging ($14.63), prod ($59.85)
+UI --> G : Visualiza desglose FinOps
+@enduml

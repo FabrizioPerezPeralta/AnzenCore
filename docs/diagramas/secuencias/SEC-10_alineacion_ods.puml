@@ -1,0 +1,18 @@
+@startuml
+!theme plain
+autonumber
+title Secuencia CU-10: Evaluar Alineación ODS (map_categoria_ods)
+
+actor "Gerente / Auditor" as U
+participant "Dash Negocio (ODS)" as UI
+participant "MapeadorODS" as ODS
+database "map_categoria_ods" as DB
+
+U -> UI : Selecciona sector (Fintech / Salud / Educación)
+UI -> ODS : evaluar_alineacion_ods(sector, hallazgos)
+ODS -> DB : Consulta matriz ODS
+DB --> ODS : Controles MASVS v2 mapeados
+ODS -> ODS : Asigna ODS 9, 16 + Sectorial (8/3/4) y % MASVS L1
+ODS --> UI : Resultados sostenibilidad
+UI --> U : Muestra indicadores ODS
+@enduml

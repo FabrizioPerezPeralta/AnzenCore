@@ -1,0 +1,10 @@
+flowchart LR
+    DEV["Analista DevSecOps"]
+
+    subgraph SYS["AnzenCore - CU-03"]
+        CU03(["CU-03: Comparar Versiones de APK (Diff Seguridad)"])
+        EXP(["Exportar Informe Comparativo Markdown"])
+    end
+
+    DEV --> CU03
+    EXP -.->|"extend"| CU03

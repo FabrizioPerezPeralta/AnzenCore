@@ -1,0 +1,27 @@
+@startuml
+!theme plain
+autonumber
+title Secuencia CU-08: Consultar Asistente RAG Híbrido y Exportar PDF
+
+actor "Usuario" as U
+participant "Chat UI / FastAPI" as UI
+participant "RagAssistantService" as RAG
+participant "Okapi BM25" as BM
+database "QdrantVectorStore 384D" as QD
+participant "ReportExportService" as PDF
+
+U -> UI : Pregunta en lenguaje natural
+UI -> RAG : consultar(pregunta, historial)
+RAG -> BM : buscar_bm25(consulta)
+RAG -> QD : buscar_vectores(384D)
+BM --> RAG : Top-K léxico
+QD --> RAG : Top-K vectorial
+RAG -> RAG : Fusión RRF (k=60) + Reranking MMR
+alt Exportación PDF
+  RAG -> PDF : generar_pdf_ejecutivo()
+  PDF --> UI : PDF ReportLab
+else Respuesta textual
+  RAG --> UI : Respuesta con citas [doc_id]
+end
+UI --> U : Entrega resultado
+@enduml

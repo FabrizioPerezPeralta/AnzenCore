@@ -1,0 +1,19 @@
+@startuml
+!theme plain
+left to right direction
+title Caso de Uso CU-01: Autenticarse y Gestionar Sesión
+
+actor "Analista DevSecOps" as DEV
+actor "Gerente / CISO" as GER
+actor "Auditor SBS" as AUD
+
+rectangle "AnzenCore" {
+  usecase "CU-01: Autenticarse y Gestionar Sesión\n(PBKDF2-HMAC-SHA256 / 260k iter)" as UC1
+  usecase "Explorar Observatorio Público\n(Pre-Login)" as OBS
+}
+
+DEV --> UC1
+GER --> UC1
+AUD --> UC1
+OBS ..> UC1 : <<extend>>
+@enduml

@@ -1,0 +1,45 @@
+@startuml
+!theme plain
+title Diagrama de Despliegue Físico - AnzenCore Cloud (Azure + Supabase)
+
+node "GitHub Actions CI/CD" as GH {
+  artifact "Terraform / OpenTofu" as TF
+  artifact "Infracost FinOps" as IC
+  artifact "Semgrep / Snyk / SonarCloud" as SEC
+}
+
+cloud "Microsoft Azure (eastus) - rg-anzencore-prod" {
+  node "Azure Container Registry (Basic)" as ACR {
+    artifact "anzencore-dashboard:latest"
+    artifact "anzencore-api:latest"
+  }
+
+  node "Azure Container Apps Environment (Consumption)" {
+    node "Container App: Dashboard\n(0.5 vCPU / 1 GiB RAM)" as DASH {
+      component "Streamlit BI :8501"
+      component "Qdrant Local 384D"
+    }
+    node "Container App: API\n(0.5 vCPU / 1 GiB RAM)" as API {
+      component "FastAPI REST :8000"
+    }
+  }
+
+  node "Azure Monitor Log Analytics" as LOG
+  node "Azure Blob Storage (LRS)" as BLOB {
+    artifact "Portal MkDocs"
+    artifact "ADLS Gen2 (Bronze/Silver/Gold)"
+  }
+}
+
+database "Supabase Cloud\n(PostgreSQL Pro 8 GB)" as SUPA
+
+GH --> ACR : Docker Push
+TF --> DASH : Provisiona
+TF --> API : Provisiona
+ACR --> DASH : Pull Imagen
+ACR --> API : Pull Imagen
+DASH --> LOG : Telemetría
+API --> LOG : Telemetría
+DASH --> SUPA : HTTPS / TLS (OLTP + DWH)
+API --> SUPA : HTTPS / TLS (OLTP + DWH)
+@enduml

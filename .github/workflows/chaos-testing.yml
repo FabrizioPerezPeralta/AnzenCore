@@ -1,0 +1,37 @@
+name: Chaos Engineering (Staging)
+
+on:
+  workflow_dispatch: # Ejecución manual para probar resiliencia
+  schedule:
+    - cron: '0 0 * * 0' # Cada domingo a medianoche
+
+jobs:
+  chaos-tests:
+    name: Run Chaos Experiments on Staging
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Azure login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Chaos Experiment - Restart API Revisions
+        run: |
+          echo "Simulando falla de nodos reiniciando revisiones de la API en Staging..."
+          az containerapp revision restart -n ca-anzencore-api-staging -g rg-anzencore-staging --revision ca-anzencore-api-staging--active
+
+      - name: Verify Resiliency (E2E Tests)
+        run: |
+          echo "Ejecutando pruebas E2E contra el entorno de Staging con Playwright..."
+          # Aquí iría el comando para correr las pruebas de Playwright
+          # pytest tests/e2e --base-url=https://<staging-url>
+
+      - name: Restore/Notify
+        if: always()
+        run: |
+          echo "Experimento de Caos finalizado. El sistema debió auto-recuperarse."

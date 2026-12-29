@@ -1,0 +1,29 @@
+sequenceDiagram
+    autonumber
+    actor C as Usuario / Cliente MCP
+    participant CH as Canal (Streamlit / FastAPI / MCP stdio)
+    participant RAG as RagAssistantService
+    participant BM as Okapi BM25 + Sinónimos
+    participant QD as QdrantVectorStore (384D)
+    participant RRF as Fusión RRF (k=60) + MMR
+    participant PDF as ReportExportService (ReportLab)
+
+    C->>CH: Consulta en lenguaje natural ("Dame las estadísticas del último mes")
+    CH->>RAG: consultar(pregunta, top_k=5, historial)
+    RAG->>RAG: Contextualizar historial multi-turno + detectar intenciones y filtros
+    par Búsqueda Léxica
+        RAG->>BM: buscar_bm25(consulta_reescrita)
+        BM-->>RAG: Top-K chunks léxicos
+    and Búsqueda Semántica Vectorial
+        RAG->>QD: buscar_vectores(embedding_384d)
+        QD-->>RAG: Top-K chunks semánticos
+    end
+    RAG->>RRF: fusionar_rrf_y_rerank_mmr(bm25, qdrant)
+    RRF-->>RAG: Chunks relevantes con citas [doc_id]
+    alt Solicitud de reporte PDF
+        RAG->>PDF: generar_pdf_ejecutivo(datos_filtrados)
+        PDF-->>CH: Archivo PDF (application/pdf)
+    else Respuesta textual / JSON-RPC
+        RAG-->>CH: Respuesta grounded + métricas clave + fuentes
+    end
+    CH-->>C: Entrega resultado o descarga PDF

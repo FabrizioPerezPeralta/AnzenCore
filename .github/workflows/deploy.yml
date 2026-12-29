@@ -1,0 +1,109 @@
+name: Deploy to Azure Container Apps
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Azure login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Get ACR Details
+        run: |
+          ACR_NAME=$(az acr list --resource-group rg-anzencore-prod --query "[0].name" -o tsv)
+          ACR_LOGIN_SERVER=$(az acr list --resource-group rg-anzencore-prod --query "[0].loginServer" -o tsv)
+          echo "acr_name=$ACR_NAME" >> $GITHUB_ENV
+          echo "acr_login_server=$ACR_LOGIN_SERVER" >> $GITHUB_ENV
+
+      - name: Login to ACR
+        run: |
+          az acr login --name ${{ env.acr_name }}
+
+      - name: Build and Push API Image
+        run: |
+          docker build -f Dockerfile.api -t ${{ env.acr_login_server }}/anzencore-api:${{ github.sha }} -t ${{ env.acr_login_server }}/anzencore-api:latest .
+          docker push --all-tags ${{ env.acr_login_server }}/anzencore-api
+
+      - name: Build and Push Dashboard Image
+        run: |
+          docker build -f Dockerfile.dashboard -t ${{ env.acr_login_server }}/anzencore-dashboard:${{ github.sha }} -t ${{ env.acr_login_server }}/anzencore-dashboard:latest .
+          docker push --all-tags ${{ env.acr_login_server }}/anzencore-dashboard
+
+      - name: Get ACR Credentials
+        run: |
+          ACR_USERNAME=$(az acr credential show --name ${{ env.acr_name }} --query "username" -o tsv)
+          ACR_PASSWORD=$(az acr credential show --name ${{ env.acr_name }} --query "passwords[0].value" -o tsv)
+          echo "::add-mask::$ACR_PASSWORD"
+          echo "acr_username=$ACR_USERNAME" >> $GITHUB_ENV
+          echo "acr_password=$ACR_PASSWORD" >> $GITHUB_ENV
+
+      - name: Atomic Deploy API via YAML
+        run: |
+          az containerapp show -n ca-anzencore-api-prod -g rg-anzencore-prod -o yaml > api.yaml
+          
+          python -c '
+          import yaml
+          with open("api.yaml") as f:
+              doc = yaml.safe_load(f)
+          
+          # Actualizamos la imagen
+          doc["properties"]["template"]["containers"][0]["image"] = "${{ env.acr_login_server }}/anzencore-api:${{ github.sha }}"
+          
+          # Forzamos la configuracion del registro por si Azure la borro
+          doc["properties"]["configuration"]["registries"] = [{
+              "server": "${{ env.acr_login_server }}",
+              "username": "${{ env.acr_username }}",
+              "passwordSecretRef": "acr-password"
+          }]
+          
+          with open("api.yaml", "w") as f:
+              yaml.dump(doc, f)
+          '
+          
+          az containerapp update -n ca-anzencore-api-prod -g rg-anzencore-prod --yaml api.yaml
+
+      - name: Atomic Deploy Dashboard via YAML
+        run: |
+          az containerapp show -n ca-anzencore-dashboard-prod -g rg-anzencore-prod -o yaml > dashboard.yaml
+          
+          python -c '
+          import yaml
+          with open("dashboard.yaml") as f:
+              doc = yaml.safe_load(f)
+          
+          doc["properties"]["template"]["containers"][0]["image"] = "${{ env.acr_login_server }}/anzencore-dashboard:${{ github.sha }}"
+          
+          doc["properties"]["configuration"]["registries"] = [{
+              "server": "${{ env.acr_login_server }}",
+              "username": "${{ env.acr_username }}",
+              "passwordSecretRef": "acr-password"
+          }]
+          
+          with open("dashboard.yaml", "w") as f:
+              yaml.dump(doc, f)
+          '
+          
+          az containerapp update -n ca-anzencore-dashboard-prod -g rg-anzencore-prod --yaml dashboard.yaml
+
+  deploy-via-terraform:
+    name: Deploy via Terraform
+    needs: build-and-deploy
+    uses: ./.github/workflows/terraform.yml
+    secrets: inherit

@@ -1,0 +1,27 @@
+sequenceDiagram
+    autonumber
+    actor U as Usuario (Gerente / DevSecOps)
+    participant UI as Chat RAG / API /api/v1/chat
+    participant RAG as RagAssistantService
+    participant BM as Okapi BM25
+    participant QD as QdrantVectorStore (384D)
+    participant PDF as ReportExportService (ReportLab)
+
+    U->>UI: Envía pregunta ("Dame las estadísticas del último mes")
+    UI->>RAG: consultar(pregunta, top_k=5, historial)
+    RAG->>RAG: Contextualiza historial multi-turno + detecta intenciones/filtros
+    par Búsqueda Léxica
+        RAG->>BM: buscar_bm25(consulta)
+        BM-->>RAG: Chunks léxicos
+    and Búsqueda Vectorial
+        RAG->>QD: buscar_similitud_384d(vector)
+        QD-->>RAG: Chunks semánticos
+    end
+    RAG->>RAG: Fusión RRF (k=60) + Reranking MMR
+    alt Solicitud de PDF Ejecutivo
+        RAG->>PDF: generar_pdf(datos_filtrados)
+        PDF-->>UI: Archivo PDF (application/pdf)
+    else Respuesta Conversacional
+        RAG-->>UI: Respuesta grounded + citas [doc_id] + métricas clave
+    end
+    UI-->>U: Muestra respuesta o descarga PDF

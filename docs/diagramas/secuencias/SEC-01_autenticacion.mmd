@@ -1,0 +1,22 @@
+sequenceDiagram
+    autonumber
+    actor U as Usuario (DevSecOps / Gerente / Auditor)
+    participant UI as DashboardView (Streamlit)
+    participant CTL as DashboardController
+    participant MOD as SupabaseModel
+    participant DB as Supabase PostgreSQL
+
+    U->>UI: Ingresa correo y contraseña
+    UI->>CTL: autenticar_usuario(email, password)
+    CTL->>MOD: obtener_usuario_por_email(email)
+    MOD->>DB: SELECT * FROM usuarios WHERE email = ?
+    DB-->>MOD: Registro de usuario (salt + hash PBKDF2)
+    MOD-->>CTL: Datos de usuario
+    CTL->>CTL: Verifica hash PBKDF2-HMAC-SHA256 (260,000 iteraciones)
+    alt Credenciales válidas
+        CTL-->>UI: Crea sesión autenticada + redirige a Suite BI
+        UI-->>U: Muestra Dashboards y módulos autorizados
+    else Credenciales inválidas
+        CTL-->>UI: Error de autenticación
+        UI-->>U: Muestra mensaje de error sin exponer detalles
+    end

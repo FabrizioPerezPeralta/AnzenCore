@@ -1,0 +1,27 @@
+@startuml
+!theme plain
+autonumber
+title Secuencia CU-02: Subir y Analizar APK (SAST + OWASP MASVS v2)
+
+actor "Analista DevSecOps" as D
+participant "DashboardView" as UI
+participant "DashboardController" as CTL
+participant "ApkAnalyzer" as APK
+participant "ClasificadorOwaspCvss" as CLS
+participant "SecurityMetricsService" as MET
+database "Supabase PostgreSQL" as DB
+
+D -> UI : Sube binario .APK
+UI -> CTL : analizar_y_registrar_apk(bytes, filename)
+CTL -> APK : analizar_apk(bytes)
+APK -> APK : Extrae Manifest, META-INF, classes.dex, permisos
+APK --> CTL : Hallazgos crudos
+CTL -> CLS : clasificar_hallazgos(hallazgos)
+CLS --> CTL : CWE, OWASP Mobile 2024, MASVS v2, CVSS v3.1
+CTL -> MET : calcular_metricas(hallazgos)
+MET --> CTL : Security Score (0-100), Nota (A+-F), WRI
+CTL -> DB : INSERT apk_scans, apk_findings, apk_permissions
+DB --> CTL : OK (scan_id)
+CTL --> UI : Renderiza reporte SAST
+UI --> D : Visualización de hallazgos
+@enduml

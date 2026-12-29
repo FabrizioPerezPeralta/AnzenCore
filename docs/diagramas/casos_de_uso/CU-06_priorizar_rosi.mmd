@@ -1,0 +1,12 @@
+flowchart LR
+    GER["Gerente / CISO"]
+    DEV["Analista DevSecOps"]
+
+    subgraph SYS["AnzenCore - CU-06"]
+        CU06(["CU-06: Priorizar Backlog por Retorno ROSI"])
+        INAC(["Calcular Costo de Inacción a 30 días"])
+    end
+
+    GER --> CU06
+    DEV --> CU06
+    INAC -.->|"extend"| CU06

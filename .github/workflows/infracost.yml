@@ -1,0 +1,78 @@
+name: Infracost FinOps Cloud Cost Estimation
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "infra/terraform/**"
+      - "infracost.yml"
+      - ".github/workflows/infracost.yml"
+  push:
+    branches:
+      - master
+      - develop
+    paths:
+      - "infra/terraform/**"
+      - "infracost.yml"
+      - ".github/workflows/infracost.yml"
+
+jobs:
+  infracost:
+    name: Infracost Breakdown & Diff (Terraform / OpenTofu)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup Infracost CLI
+        uses: infracost/actions/setup@v3
+        with:
+          version: v0.10.x
+        env:
+          INFRACOST_API_KEY: ${{ secrets.INFRACOST_API_KEY }}
+
+      - name: Generate Infracost Cost Estimate (Official CLI when API key is configured)
+        if: env.INFRACOST_API_KEY != ''
+        env:
+          INFRACOST_API_KEY: ${{ secrets.INFRACOST_API_KEY }}
+        run: |
+          infracost breakdown --config-file infracost.yml \
+            --format json \
+            --out-file /tmp/infracost.json
+
+          infracost output --path /tmp/infracost.json \
+            --format table
+
+          infracost output --path /tmp/infracost.json \
+            --format html \
+            --out-file infra/terraform/infracost-report.html
+
+      - name: Post Infracost Pull Request Comment
+        if: github.event_name == 'pull_request' && env.INFRACOST_API_KEY != ''
+        uses: infracost/actions/comment@v1
+        with:
+          path: /tmp/infracost.json
+          behavior: update
+
+      - name: Generate AnzenCore FinOps & Infracost Report (USD & PEN)
+        run: |
+          python -X utf8 app/dashboard/services/iac_cost_service.py
+          cat docs/arquitectura/REPORTE_COSTOS_IAC.md >> $GITHUB_STEP_SUMMARY
+
+      - name: Upload Infracost Reports (JSON, Markdown & HTML)
+        uses: actions/upload-artifact@v4
+        with:
+          name: infracost-finops-reports
+          path: |
+            infra/terraform/cost-report.json
+            infra/terraform/infracost-report.html
+            docs/arquitectura/REPORTE_COSTOS_IAC.md

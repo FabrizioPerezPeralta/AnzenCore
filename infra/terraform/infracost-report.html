@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<title>Infracost Cloud Cost Report — AnzenCore v1.0</title>
+<style>
+body { font-family: system-ui, -apple-system, sans-serif; background:#0f172a; color:#e2e8f0; padding:2rem; }
+h1, h2 { color:#38bdf8; }
+table { width:100%; border-collapse:collapse; margin-top:1rem; background:#1e293b; border-radius:8px; overflow:hidden; }
+th, td { padding:0.75rem 1rem; border-bottom:1px solid #334155; font-size:0.9rem; }
+th { background:#0284c7; color:white; text-align:left; }
+.kpi-box { display:flex; gap:1rem; margin:1rem 0; }
+.kpi { background:#1e293b; border:1px solid #334155; padding:1rem 1.5rem; border-radius:10px; flex:1; }
+</style>
+</head>
+<body>
+<h1>☁️ Infracost & FinOps Cloud Cost Report — AnzenCore v1.0</h1>
+<p>Generado desde <code>infracost.yml</code> y <code>infra/terraform/infracost-usage.yml</code> | Región: <b>eastus (US East - Virginia)</b></p>
+<div class="kpi-box">
+  <div class="kpi"><h3>Desarrollo (dev)</h3><p><b>$5.25 USD/mes</b> (S/. 19.69)</p></div>
+  <div class="kpi"><h3>Staging (staging)</h3><p><b>$14.63 USD/mes</b> (S/. 54.86)</p></div>
+  <div class="kpi"><h3>Producción (prod)</h3><p><b>$59.85 USD/mes</b> (S/. 224.44)</p></div>
+</div>
+<h2>Desglose de Recursos Terraform / OpenTofu (Producción)</h2>
+<table>
+<thead><tr><th>Recurso Terraform</th><th>Servicio</th><th>SKU / Configuración</th><th>Uso Mensual</th><th>Mensual (USD)</th><th>Mensual (PEN)</th></tr></thead>
+<tbody><tr><td><code>module.anzencore.azurerm_container_app.dashboard</code></td><td>Azure Container Apps (Dashboard Streamlit BI)</td><td>Consumption (0.5 vCPU, 1.0 GiB RAM, min_replicas=1, max_replicas=2)</td><td>518,400 vCPU-s | 1,036,800 GiB-s (Excede capa gratuita parcial)</td><td style='text-align:right;font-weight:bold;'>$12.40</td><td style='text-align:right;font-weight:bold;color:#10b981;'>S/. 46.50</td></tr><tr><td><code>module.anzencore.azurerm_container_app.api</code></td><td>Azure Container Apps (API Backend FastAPI)</td><td>Consumption (0.5 vCPU, 1.0 GiB RAM, min_replicas=1, max_replicas=2)</td><td>432,000 vCPU-s | 864,000 GiB-s | 500k requests</td><td style='text-align:right;font-weight:bold;'>$10.80</td><td style='text-align:right;font-weight:bold;color:#10b981;'>S/. 40.50</td></tr><tr><td><code>module.anzencore.azurerm_container_registry.main</code></td><td>Azure Container Registry (ACR)</td><td>Basic Tier (10 GB incluidos, admin_enabled=true)</td><td>730 horas (1 registro + 5 GB imágenes Docker)</td><td style='text-align:right;font-weight:bold;'>$5.00</td><td style='text-align:right;font-weight:bold;color:#10b981;'>S/. 18.75</td></tr><tr><td><code>module.anzencore.azurerm_log_analytics_workspace.main</code></td><td>Azure Monitor Log Analytics Workspace</td><td>PerGB2018 (Retención 30 días)</td><td>7 GB ingestados/mes (2 GB facturables)</td><td style='text-align:right;font-weight:bold;'>$5.52</td><td style='text-align:right;font-weight:bold;color:#10b981;'>S/. 20.70</td></tr><tr><td><code>module.anzencore.azurerm_storage_account.docs</code></td><td>Azure Blob Storage (Portal Documentación MkDocs)</td><td>Standard LRS (Static Website habilitado)</td><td>10 GB Hot LRS + 55,000 operaciones</td><td style='text-align:right;font-weight:bold;'>$1.13</td><td style='text-align:right;font-weight:bold;color:#10b981;'>S/. 4.24</td></tr><tr><td><code>module.anzencore.azurerm_container_app_environment.main</code></td><td>Azure Container Apps Environment</td><td>Consumption Plan Managed Environment</td><td>Incluido sin costo fijo ($0.00)</td><td style='text-align:right;font-weight:bold;'>$0.00</td><td style='text-align:right;font-weight:bold;color:#10b981;'>S/. 0.00</td></tr><tr><td><code>module.anzencore.azurerm_resource_group.main</code></td><td>Azure Resource Group (rg-anzencore-prod)</td><td>Contenedor lógico de gobernanza y tags FinOps</td><td>1 Resource Group</td><td style='text-align:right;font-weight:bold;'>$0.00</td><td style='text-align:right;font-weight:bold;color:#10b981;'>S/. 0.00</td></tr><tr><td><code>external.supabase_postgresql.dwh</code></td><td>Supabase PostgreSQL Data Warehouse (Modelo Estrella)</td><td>Pro Plan (8 GB DB, Backups diarios, RLS activo)</td><td>730 horas (Alta disponibilidad)</td><td style='text-align:right;font-weight:bold;'>$25.00</td><td style='text-align:right;font-weight:bold;color:#10b981;'>S/. 93.75</td></tr></tbody>
+</table>
+</body>
+</html>

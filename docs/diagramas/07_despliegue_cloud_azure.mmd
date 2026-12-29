@@ -1,0 +1,31 @@
+flowchart TB
+    subgraph DEV["Entorno Desarrollo y CI/CD (GitHub Actions)"]
+        GH["GitHub Repo + 11 Workflows CI/CD\n(ci, security, sonarcloud, terraform, infracost, deploy)"]
+        TF["Terraform / OpenTofu + Infracost FinOps\n(infra/terraform/environments/prod)"]
+        GH --> TF
+    end
+
+    subgraph AZURE["Microsoft Azure - eastus (rg-anzencore-prod)"]
+        ACR["Azure Container Registry (ACR Basic)\nImágenes: anzencore-dashboard & anzencore-api"]
+        subgraph CAE["Azure Container Apps Environment (Consumption)"]
+            CA_DASH["Container App: anzencore-dashboard\n(0.5 vCPU, 1.0 GiB RAM, 1-2 réplicas)\nStreamlit :8501"]
+            CA_API["Container App: anzencore-api\n(0.5 vCPU, 1.0 GiB RAM, 1-2 réplicas)\nFastAPI :8000"]
+        end
+        LOG["Azure Monitor Log Analytics\n(PerGB2018 - Retención 30 días)"]
+        BLOB["Azure Blob Storage (Standard LRS)\nStatic Website MkDocs + ADLS Gen2 Medallón"]
+        CA_DASH --> LOG
+        CA_API --> LOG
+        ACR --> CA_DASH
+        ACR --> CA_API
+    end
+
+    subgraph EXT["Servicios Administrados Externos"]
+        SUPA["Supabase PostgreSQL (Pro Plan 8 GB)\nOLTP + Star Schema DWH + RLS"]
+        QD["QdrantVectorStore 384D\n(Local Disk / HTTP :6333)"]
+    end
+
+    TF -->|"Aprovisiona IaC"| AZURE
+    CA_DASH --> SUPA
+    CA_API --> SUPA
+    CA_DASH --> QD
+    CA_API --> QD

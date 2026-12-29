@@ -1,0 +1,14 @@
+flowchart LR
+    DEV["Analista DevSecOps"]
+    GER["Gerente / CISO"]
+    AUD["Auditor SBS"]
+
+    subgraph SYS["AnzenCore - CU-01"]
+        CU01(["CU-01: Autenticarse y Gestionar Sesión (PBKDF2)"])
+        OBS(["Observatorio Público Pre-Login"])
+    end
+
+    DEV --> CU01
+    GER --> CU01
+    AUD --> CU01
+    CU01 -.->|"extend"| OBS

@@ -1,0 +1,58 @@
+site_name: AnzenCore Documentación
+site_description: Documentación técnica, manuales, informe BI y arquitectura de AnzenCore
+site_author: Grupo 6
+repo_url: https://github.com/fabrizioperezperalta/si885-2026-ii-si885-2026-ii-proyecto-group-6
+
+theme:
+  name: material
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - toc.integrate
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Cambiar a modo oscuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Cambiar a modo claro
+
+plugins:
+  - search
+  - with-pdf:
+      output_path: "AnzenCore_Manual_Tecnico.pdf"
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Inicio: index.md
+  - Entregables BI (Punto 11):
+    - Informe Final BI: INFORME_PROYECTO_BI_ANZENCORE.md
+    - Alineación ODS (Punto 8): INFORME_ODS_PUNTO_8.md
+    - Manual de Usuario: manuales/MANUAL_USUARIO.md
+    - Manual Técnico: manuales/MANUAL_TECNICO.md
+    - Guion Video Demo: manuales/GUION_VIDEO_DEMO.md
+  - Arquitectura:
+    - Diagramas: arquitectura/diagramas.md
+    - Infraestructura (Terraform): arquitectura/infraestructura.md
+    - Reporte de Costos IaC (FinOps): arquitectura/REPORTE_COSTOS_IAC.md
+  - Referencia Técnica:
+    - API Reference: tecnico/api.md
+    - Asistente RAG y Servidor MCP: tecnico/mcp_rag.md
+    - Data Warehouse y ODS: tecnico/dwh.md

@@ -1,0 +1,17 @@
+@startuml
+!theme plain
+left to right direction
+title Caso de Uso CU-04: Evaluar Cumplimiento Normativo SBS N° 504-2021
+
+actor "Auditor SBS" as AUD
+actor "Analista DevSecOps" as DEV
+
+rectangle "AnzenCore" {
+  usecase "CU-04: Evaluar Cumplimiento\nSBS N° 504-2021 (FINTECH-01..05)" as UC4
+  usecase "Emitir Dictamen de Pase a Producción" as DICT
+}
+
+AUD --> UC4
+DEV --> UC4
+UC4 ..> DICT : <<include>>
+@enduml

@@ -1,0 +1,10 @@
+flowchart LR
+    MCP["Cliente IA / MCP (Claude, Cursor, Antigravity)"]
+
+    subgraph SYS["AnzenCore - CU-12"]
+        CU12(["CU-12: Invocar Herramientas MCP (JSON-RPC 2.0 stdio)"])
+        CU08(["CU-08: Consultar RAG / Generar PDF"])
+    end
+
+    MCP --> CU12
+    CU12 -.->|"include"| CU08
